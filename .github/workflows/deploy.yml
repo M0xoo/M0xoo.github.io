@@ -13,11 +13,11 @@ concurrency:
   group: pages
   cancel-in-progress: true
 jobs:
-  deploy:
+  # Upload and deploy run as separate jobs: deploy-pages looked the artifact up
+  # <1s after upload in the same job and sometimes found 0 artifacts
+  # ("No artifacts named github-pages"), failing runs 48658528111 and 48893827660.
+  build:
     runs-on: ubuntu-latest
-    environment:
-      name: github-pages
-      url: ${{ steps.deployment.outputs.page_url }}
     steps:
       - uses: actions/checkout@v4
       - name: Refresh Medium posts (keeps committed list if the feed fails)
@@ -25,5 +25,12 @@ jobs:
       - run: mkdir _site && cp index.html CNAME _site/
       - uses: actions/configure-pages@v5
       - uses: actions/upload-pages-artifact@v3
+  deploy:
+    needs: build
+    runs-on: ubuntu-latest
+    environment:
+      name: github-pages
+      url: ${{ steps.deployment.outputs.page_url }}
+    steps:
       - id: deployment
         uses: actions/deploy-pages@v4
