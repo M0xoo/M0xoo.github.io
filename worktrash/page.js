@@ -219,10 +219,21 @@ function place(el, r) {
   const per = steps.map(([d], i) => sum(DISK.filter(f => f.days >= d && f.days < (steps[i + 1] || [1e9])[0])));
   $('bars').append(...per.map(mb => { const i = document.createElement('i'); i.style.height = 100 * mb / Math.max(...per) + '%'; return i; }));
   $('ticks').append(...steps.map(([, name]) => { const s = document.createElement('span'); s.textContent = name; return s; }));
-  function lay() { for (const r of squarify(DISK, -3, -3, map.clientWidth + 6, map.clientHeight + 6, .002)) place(tiles.get(r.f), r); }
+  // Like the app: only what the ruler picks is on the map, and it fills it.
+  const picks = () => DISK.filter(f => f.days >= steps[+$('ruler').value][0]);
+  function lay() {
+    const on = squarify(picks(), -3, -3, map.clientWidth + 6, map.clientHeight + 6, .002);
+    for (const [f, el] of tiles) {
+      const r = on.find(r => r.f === f), was = !el.classList.contains('gone');
+      if (r && !was) { el.style.transition = 'none'; place(el, r); void el.offsetWidth; el.style.transition = ''; }
+      else if (r) place(el, r);
+      el.classList.toggle('gone', !r);
+    }
+    map.classList.toggle('none', !on.length);
+  }
   function pick() {
-    const n = +$('ruler').value, [days, name] = steps[n], go = DISK.filter(f => f.days >= days);
-    for (const [f, el] of tiles) el.classList.toggle('pale', f.days < days);
+    const n = +$('ruler').value, name = steps[n][1], go = picks();
+    lay();
     [...$('bars').children].forEach((b, i) => b.classList.toggle('on', i >= n));
     [...$('ticks').children].forEach((b, i) => b.classList.toggle('at', i === n));
     $('when').textContent = name; $('sum').textContent = go.length ? size(sum(go)) : 'Nothing'; $('count').textContent = `${go.length} of ${DISK.length}`;

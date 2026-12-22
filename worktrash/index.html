@@ -91,7 +91,10 @@ html:not(.js) .again{display:none}
 .age output{display:inline-block;min-width:4.2em;color:var(--ink)}
 .age .row{display:grid;grid-template-columns:minmax(0,1.5fr) minmax(0,1fr);gap:20px 60px;align-items:end;margin-bottom:clamp(28px,4vw,56px)}
 #map{position:relative;height:clamp(300px,42vw,620px)}
-#map .tile{transition:background-color .3s,color .3s}
+#map .tile{transition:transform .45s cubic-bezier(.2,.9,.25,1),width .45s cubic-bezier(.2,.9,.25,1),height .45s cubic-bezier(.2,.9,.25,1),opacity .2s}
+#map .gone{opacity:0}
+#map.none{background:rgb(26 32 28/.07);border-radius:12px}
+#map.none::after{content:"Nothing here is that old";position:absolute;inset:0;display:grid;place-items:center;font:800 clamp(24px,3vw,44px)/1 Sign,"DIN Alternate",sans-serif}
 .rule{position:relative;margin-top:26px}
 .bars{display:grid;grid-template-columns:repeat(9,1fr);gap:6px;height:84px;align-items:end}
 .bars i{display:block;background:var(--ink);opacity:.2;border-radius:3px;min-height:4px;transition:opacity .25s}
