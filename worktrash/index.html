@@ -1,0 +1,238 @@
+<!doctype html>
+<html lang="en">
+<head>
+<meta charset="utf-8">
+<meta name="viewport" content="width=device-width, initial-scale=1">
+<title>Worktrash: lose 47 GB, miss nothing</title>
+<meta name="description" content="Worktrash finds the old builds, node_modules and finished git worktrees filling your disk, and moves the ones you pick to the Trash. Free and open source, for Mac, Linux and Windows.">
+<meta name="theme-color" content="#e6e9e3">
+<link rel="canonical" href="https://mokh.xyz/worktrash/">
+<meta property="og:title" content="Worktrash: lose 47 GB, miss nothing">
+<meta property="og:description" content="Old builds, node_modules, finished worktrees. See them as a map, pick, throw them out.">
+<meta property="og:image" content="https://mokh.xyz/worktrash/og.png">
+<meta property="og:url" content="https://mokh.xyz/worktrash/">
+<meta name="twitter:card" content="summary_large_image">
+<link rel="icon" href="icon.png">
+<link rel="preload" href="sign-800.woff2" as="font" type="font/woff2" crossorigin>
+<script>document.documentElement.classList.add('js')</script>
+<style>
+@font-face{font-family:Sign;font-weight:800;src:url(sign-800.woff2) format("woff2");font-display:swap}
+@font-face{font-family:Barlow;font-weight:500;src:url(barlow-500.woff2) format("woff2");font-display:swap}
+@font-face{font-family:Barlow;font-weight:600;src:url(barlow-600.woff2) format("woff2");font-display:swap}
+:root{--paper:#e6e9e3;--panel:#f8f9f6;--ink:#1a201c;--dim:#525a54;
+  --worktree:#2b6cc4;--deps:#1f9d6b;--build:#d9821b;--cache:#b2478f;
+  --pad:clamp(20px,4vw,64px);--mono:ui-monospace,"SF Mono",Menlo,Consolas,monospace}
+*{box-sizing:border-box}
+html{-webkit-text-size-adjust:100%;scroll-behavior:smooth}
+body{margin:0;background:var(--paper);color:var(--ink);font:500 18px/1.5 Barlow,system-ui,sans-serif;overflow-x:hidden}
+h1,h2,h3,p,ul,pre{margin:0;padding:0}
+h1,h2,.sign{font-family:Sign,"DIN Alternate","Arial Narrow",sans-serif;font-weight:800;letter-spacing:-.015em;text-wrap:balance}
+h2{font-size:clamp(44px,7.4vw,112px);line-height:.94}
+a{color:inherit;text-underline-offset:.2em;text-decoration-thickness:1.5px}
+button{font:inherit;color:inherit;background:none;border:0;padding:0;cursor:pointer}
+:focus-visible{outline:3px solid var(--worktree);outline-offset:3px}
+.build{--c:var(--build)}.deps{--c:var(--deps)}.worktree{--c:var(--worktree);--on:#fff}.cache{--c:var(--cache);--on:#fff}
+.build,.deps,.worktree,.cache{background:var(--c);color:var(--on,#0c120e)}
+.pale{background:color-mix(in srgb,var(--paper) 78%,var(--c));color:var(--ink)}
+
+/* tiles: a folder, as big as the space it takes */
+.tile{position:absolute;left:0;top:0;border-radius:9px;overflow:hidden;container-type:size;user-select:none;-webkit-user-select:none}
+.tile>span{position:absolute;inset:0;padding:clamp(6px,7cqmin,18px);display:flex;flex-direction:column;line-height:1.2}
+.tile b{font-weight:600;font-size:clamp(12px,8cqmin,20px);white-space:nowrap;overflow:hidden;text-overflow:ellipsis}
+.tile small{font-size:clamp(12px,6.5cqmin,16px);white-space:nowrap;overflow:hidden;text-overflow:ellipsis}
+.tile .sign{margin-top:auto;font-size:clamp(17px,24cqmin,84px);line-height:1;white-space:nowrap}
+@container (max-width:58px) or (max-height:26px){.tile>span>*{display:none}}
+@container (max-height:92px){.tile small{display:none}}
+@container (max-height:60px){.tile .sign{display:none}}
+@container (max-width:78px){.tile .sign,.tile small{display:none}}
+
+/* first screen */
+.hero{position:relative;height:100vh;height:100svh;min-height:600px;overflow:hidden}
+.say{position:absolute;left:0;top:0;width:63%;padding:26px var(--pad) 0;z-index:1}
+.up .say{z-index:3}
+/* Words wait behind the tiles. If the script never runs, they show anyway. */
+.js .say{animation:words 0s 2.5s backwards}
+@keyframes words{from{opacity:0}}
+.packed .say{animation:none}
+.packed .say>:not(.do),.packed .get,.packed:not(.home) .again{opacity:0}
+.packed.home .say>:not(.do),.packed.home .get{visibility:hidden}
+.home .say{z-index:3}
+.home .again{background:var(--ink);color:var(--panel);text-decoration:none;border-radius:12px;padding:16px 22px;margin-left:0}
+.home .get{position:absolute}
+nav{display:flex;align-items:center;gap:28px;font-weight:600;font-size:17px}
+nav a{text-decoration:none}nav a:hover{text-decoration:underline}
+nav .name{display:flex;align-items:center;gap:10px;font-size:24px;margin-right:auto;letter-spacing:0}
+nav .name:hover{text-decoration:none}nav img{width:34px;height:34px}
+h1{font-size:clamp(56px,min(9.3vw,19vh),190px);line-height:.88;margin:clamp(22px,7.5vh,92px) 0 clamp(14px,2.6vh,28px) -.03em}
+h1 span{display:block;white-space:nowrap}
+.lead{font-size:clamp(17px,1.55vw,23px);line-height:1.42;max-width:31em;text-wrap:pretty}
+.do{display:flex;flex-wrap:wrap;align-items:center;gap:12px 22px;margin-top:clamp(14px,2.8vh,30px)}
+.get{display:inline-block;background:var(--ink);color:var(--panel);font-weight:600;font-size:19px;line-height:1;padding:19px 26px;border-radius:12px;text-decoration:none;transition:background .15s}
+.get:hover{background:#38423b}
+.again{font-weight:600;text-decoration:underline;text-underline-offset:.2em;text-decoration-thickness:1.5px;padding:10px 0}
+html:not(.js) .again{display:none}
+#yard{position:absolute;inset:0;z-index:2;pointer-events:none}
+#yard .tile{will-change:transform}
+#yard .loose{pointer-events:auto;cursor:grab;touch-action:none}
+#yard .held{cursor:grabbing}
+
+/* what comes back */
+.back{padding-top:clamp(90px,13vw,180px)}
+.back header{padding:0 var(--pad) clamp(36px,5vw,72px);display:grid;grid-template-columns:minmax(0,1.5fr) minmax(0,1fr);gap:24px 60px;align-items:end}
+.back header p,.text{font-size:clamp(18px,1.5vw,22px);max-width:32em;text-wrap:pretty}
+.back ul{list-style:none}
+.back li{display:grid;grid-template-columns:minmax(0,1.5fr) minmax(0,1fr);gap:0 60px;align-items:center;padding:0 var(--pad);height:calc(var(--h)*clamp(.62px,.075vw,1.15px));position:relative;overflow:hidden}
+.back li .sign{font-size:clamp(30px,5.4vw,84px);line-height:1;white-space:nowrap;letter-spacing:-.01em;transition:transform .45s cubic-bezier(.2,.9,.25,1)}
+.back li code{font:600 clamp(14px,1.45vw,21px)/1.3 var(--mono)}
+@media(hover:hover){.back li:hover .sign{transform:translateX(.35em)}}
+
+/* by age */
+.age{padding:clamp(90px,13vw,180px) var(--pad) 0}
+.age output{display:inline-block;min-width:4.2em;color:var(--ink)}
+.age .row{display:grid;grid-template-columns:minmax(0,1.5fr) minmax(0,1fr);gap:20px 60px;align-items:end;margin-bottom:clamp(28px,4vw,56px)}
+#map{position:relative;height:clamp(300px,42vw,620px)}
+#map .tile{transition:transform .45s cubic-bezier(.2,.9,.25,1),width .45s cubic-bezier(.2,.9,.25,1),height .45s cubic-bezier(.2,.9,.25,1),opacity .2s}
+#map .gone{opacity:0}
+#map.none{background:rgb(26 32 28/.07);border-radius:12px}
+#map.none::after{content:"Nothing here is that old";position:absolute;inset:0;display:grid;place-items:center;font:800 clamp(24px,3vw,44px)/1 Sign,"DIN Alternate",sans-serif}
+.rule{position:relative;margin-top:26px}
+.bars{display:grid;grid-template-columns:repeat(9,1fr);gap:6px;height:84px;align-items:end}
+.bars i{display:block;background:var(--ink);opacity:.2;border-radius:3px;min-height:4px;transition:opacity .25s}
+.bars i.on{opacity:1}
+.ticks{display:grid;grid-template-columns:repeat(9,1fr);gap:6px;font-size:16px;color:var(--dim);margin-top:8px}
+.ticks span.at{color:var(--ink);font-weight:600}
+.rule input{position:absolute;inset:0;width:100%;height:100%;margin:0;opacity:0;cursor:ew-resize}
+.rule:focus-within{outline:3px solid var(--worktree);outline-offset:8px;border-radius:4px}
+
+/* the app */
+.app{padding:clamp(90px,13vw,180px) var(--pad) 0}
+.app img{display:block;width:100%;height:auto;border-radius:clamp(8px,1vw,16px);box-shadow:0 0 0 1px rgb(26 32 28/.12),0 30px 70px -20px rgb(26 32 28/.35)}
+.app .row{display:grid;grid-template-columns:minmax(0,1.5fr) minmax(0,1fr);gap:20px 60px;align-items:end;margin-bottom:clamp(32px,4.4vw,64px)}
+
+/* what stays */
+.stay{margin-top:clamp(100px,14vw,200px);background:var(--ink);color:#eceFe8;padding:clamp(80px,11vw,160px) var(--pad)}
+.stay .text{color:#b9c0b9;margin-top:22px}
+.wall{display:grid;grid-template-columns:repeat(12,1fr);gap:8px;margin-top:clamp(36px,5vw,72px)}
+.no{position:relative;text-align:left;border-radius:12px;background:#2b332e;min-height:clamp(190px,18vw,270px);padding:22px 24px;display:flex;flex-direction:column;grid-column:span 4;transform-origin:50% 100%}
+.no:nth-child(1){grid-column:span 7}.no:nth-child(2){grid-column:span 5}
+.no:hover{background:#343d37}
+.no b{font-weight:600;font-size:20px;line-height:1.25}
+.no em{font-style:normal;color:#b9c0b9}
+.no strong{margin-top:auto;font:800 clamp(27px,2.9vw,44px)/1 Sign,"DIN Alternate",sans-serif;padding-top:28px}
+.no.shake{animation:no .5s}
+@keyframes no{15%{transform:rotate(-3.2deg)}35%{transform:rotate(2.6deg)}55%{transform:rotate(-1.6deg)}75%{transform:rotate(.8deg)}}
+
+/* terminal */
+.term{padding:clamp(90px,13vw,180px) var(--pad) 0;display:grid;grid-template-columns:minmax(0,1fr) minmax(0,1.25fr);gap:40px 60px;align-items:center}
+.term h2{font-size:clamp(44px,5.6vw,88px)}
+.term .text{margin:22px 0}
+.term pre{background:#121514;color:#ecefe8;border-radius:14px;padding:clamp(18px,2.2vw,34px);font:500 clamp(11px,1.02vw,15px)/1.75 var(--mono);overflow-x:auto}
+.b{color:#e39a3c}.d{color:#33bd83}.w{color:#7fabf0}.q{color:#8f9890}
+.cmd{display:flex;align-items:center;gap:14px;background:var(--panel);border-radius:12px;padding:6px 6px 6px 18px;max-width:100%}
+.cmd code{font:500 15px/1.4 var(--mono);overflow-x:auto;white-space:nowrap;flex:1;padding:10px 0}
+.cmd button{font-weight:600;background:var(--ink);color:var(--panel);border-radius:8px;padding:11px 16px;min-width:88px}
+html:not(.js) .cmd button{display:none}
+
+/* room */
+.room{padding:clamp(150px,24vw,360px) var(--pad) clamp(90px,12vw,170px);text-align:center}
+.room h2{font-size:clamp(56px,11.5vw,190px)}
+.room .do{justify-content:center;margin-top:36px}
+footer{padding:26px var(--pad) 34px;display:flex;flex-wrap:wrap;gap:8px 28px;font-size:16px;color:var(--dim)}
+footer span{margin-right:auto}
+
+@media(max-width:860px){
+  .say{width:100%;padding-top:16px}
+  h1{font-size:min(17.4vw,13.5svh);margin-top:clamp(16px,4svh,44px)}
+  nav{gap:18px;font-size:16px}nav .name{font-size:21px}
+  .lead{font-size:17px;line-height:1.38}
+  .get{padding:17px 20px;font-size:18px}
+  .back header,.back li,.age .row,.app .row,.term{grid-template-columns:minmax(0,1fr)}
+  .back li{align-content:center;height:auto;min-height:calc(var(--h)*.62px);padding-top:18px;padding-bottom:18px;row-gap:8px}
+  .back li .sign{font-size:clamp(34px,11vw,64px)}
+  .no,.no:nth-child(1),.no:nth-child(2){grid-column:1/-1;min-height:150px}
+  #map{height:118vw}
+  .ticks{font-size:12px}.ticks span{line-height:1.15}
+  .app img{width:172%;max-width:none}.app{overflow:clip}
+}
+@media(prefers-reduced-motion:reduce){html{scroll-behavior:auto}*{transition:none!important;animation-duration:0s!important;animation-delay:0s!important}}
+</style>
+</head>
+<body>
+
+<section class="hero" id="hero">
+  <div class="say">
+    <nav aria-label="Main"><a class="name sign" href="#hero"><img src="icon.png" alt="" width="34" height="34">Worktrash</a><a href="#terminal">Terminal</a><a href="https://github.com/WispAgents/worktrash">GitHub</a></nav>
+    <h1><span>Lose 47 GB.</span><span>Miss nothing.</span></h1>
+    <p class="lead">Worktrash finds what your work left behind: old builds, node_modules, finished git worktrees. You pick, and they go in the Trash.</p>
+    <div class="do"><a class="get" href="https://github.com/WispAgents/worktrash/releases/latest/download/Worktrash.dmg">Download for Mac</a><button class="again" id="again" type="button">Put it all back</button></div>
+  </div>
+  <div id="yard" aria-hidden="true"></div>
+</section>
+
+<main>
+<section class="back">
+  <header><h2>All of it can come back.</h2><p>Worktrash lists a folder only when something beside it can make it again. Your code, your branches and your commits stay where they are.</p></header>
+  <ul>
+    <li class="build" style="--h:250"><span class="sign">target</span><code>cargo build</code></li>
+    <li class="deps" style="--h:200"><span class="sign">node_modules</span><code>npm install</code></li>
+    <li class="worktree" style="--h:180"><span class="sign">a merged worktree</span><code>git worktree add</code></li>
+    <li class="build" style="--h:150"><span class="sign">DerivedData</span><code>build in Xcode</code></li>
+    <li class="deps" style="--h:130"><span class="sign">.venv</span><code>pip install</code></li>
+    <li class="cache" style="--h:115"><span class="sign">.gradle</span><code>fills up again by itself</code></li>
+  </ul>
+</section>
+
+<section class="age">
+  <div class="row"><h2>Unused for <output id="when" for="ruler">a month</output></h2><p class="text"><b class="sign" id="sum" style="font-size:2.1em;line-height:1">47 GB</b><br>goes, <span id="count">24 of 33</span> folders on this made-up disk. Drag the ruler to change it.</p></div>
+  <div id="map" aria-hidden="true"></div>
+  <div class="rule"><div class="bars" id="bars" aria-hidden="true"></div><div class="ticks" id="ticks" aria-hidden="true"></div><input id="ruler" type="range" min="0" max="8" value="4" aria-label="Pick folders unused for at least"></div>
+</section>
+
+<section class="app">
+  <div class="row"><h2>Regret it? Put it back.</h2><p class="text">Every folder returns to its place, straight from the Trash. When you’re sure, free the space: only what Worktrash moved is deleted, never the rest of your Trash.</p></div>
+  <img src="app.jpg" width="1860" height="1200" loading="lazy" alt="The Worktrash window: a map of folders sized by the space they take, with a list to pick from and a button to move 24 folders to the Trash">
+</section>
+
+<section class="stay">
+  <h2>It won’t throw out your work.</h2>
+  <p class="text">Go on, try to throw one of these out.</p>
+  <div class="wall" id="wall">
+    <button class="no" type="button" data-no="Nope. Three files aren’t committed."><b>engine-fix-login</b><em>worktree</em><strong>3 uncommitted files</strong></button>
+    <button class="no" type="button" data-no="Nope. Those commits live only here."><b>orbit-spike</b><em>worktree</em><strong>Commits on no branch</strong></button>
+    <button class="no" type="button" data-no="Nope. Someone may still ask for changes."><b>shop-returns</b><em>worktree</em><strong>Pull request open</strong></button>
+    <button class="no" type="button" data-no="Nope. You were in there today."><b>harbor</b><em>target</em><strong>In use today</strong></button>
+    <button class="no" type="button" data-no="Nope. Git tracks a file in it, so it’s source."><b>site</b><em>build</em><strong>Tracked by git</strong></button>
+  </div>
+  <p class="text" id="said" role="status" style="min-height:1.5em"></p>
+</section>
+
+<section class="term" id="terminal">
+  <div><h2>No window needed.</h2><p class="text">The same picker runs in your terminal on macOS, Linux and Windows. <a href="https://github.com/WispAgents/worktrash/releases/latest">Download a binary</a>, or build it:</p>
+  <div class="cmd"><code id="cmd">cargo install --git https://github.com/WispAgents/worktrash worktrash</code><button type="button" id="copy">Copy</button></div></div>
+<pre tabindex="0" aria-label="The worktrash picker in a terminal"> <b>47 GB picked, 24 of 33</b>
+
+&gt; [-] <b class="b">Builds</b>         8 of 11 picked, 25 GB
+    [x]   13 GB <span class="b">■■■■■■■■</span>  41d  ~/code/engine/target
+    [ ]  8.2 GB <span class="b">■■■■■</span>     12d  ~/code/orbit/target
+    [x]  6.1 GB <span class="b">■■■■</span>      95d  ~/code/shop-ios/DerivedData
+  [-] <b class="d">Dependencies</b>   10 of 13 picked, 11 GB
+    [x]  5.3 GB <span class="d">■■■</span>       73d  ~/ml/voices/.venv
+    [ ]  3.1 GB <span class="d">■■</span>         9d  ~/ml/ranker/venv
+  [-] <b class="w">Worktrees</b>      3 of 5 picked, 8.5 GB
+    [x]  5.9 GB <span class="w">■■■■</span>      34d  ~/code/engine-hot-reload
+
+<span class="q"> space pick   a all   n none   enter move to Trash</span></pre>
+</section>
+
+<section class="room">
+  <h2>Enjoy the space.</h2>
+  <div class="do"><a class="get" href="https://github.com/WispAgents/worktrash/releases/latest/download/Worktrash.dmg">Download for Mac</a></div>
+  <p class="text" style="margin:20px auto 0;font-size:17px;max-width:44em">Free and open source. Apple silicon, macOS 13 or later. Notarized by Apple.</p>
+</section>
+</main>
+<footer><span>Made with <a href="https://github.com/anomalyco/rune">Rune</a> by <a href="https://mokh.xyz/">Mokhles Elheni</a></span><a href="https://github.com/WispAgents/worktrash">Source</a><a href="https://trywisp.dev/">Wisp Agents</a><a href="https://mokh.xyz/glide/">Glide</a></footer>
+
+<script src="matter.min.js"></script>
+<script src="page.js"></script>
+</body>
+</html>
