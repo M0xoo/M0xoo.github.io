@@ -158,11 +158,11 @@ function place(el, r) {
 
 // ---- The ruler ----
 (function age() {
-  const steps = [[1,'a day'],[3,'3 days'],[7,'a week'],[14,'2 weeks'],[30,'a month'],[60,'2 months'],[90,'3 months'],[180,'6 months'],[365,'a year']];
+  const steps = [[1,'a day','1d'],[3,'3 days','3d'],[7,'a week','1w'],[14,'2 weeks','2w'],[30,'a month','1m'],[60,'2 months','2m'],[90,'3 months','3m'],[180,'6 months','6m'],[365,'a year','1y']];
   const map = $('map'), tiles = new Map(DISK.map(f => { const el = tile(f); map.append(el); return [f, el]; }));
   const per = steps.map(([d], i) => sum(DISK.filter(f => f.days >= d && f.days < (steps[i + 1] || [1e9])[0])));
   $('bars').append(...per.map(mb => { const i = document.createElement('i'); i.style.height = 100 * mb / Math.max(...per) + '%'; return i; }));
-  $('ticks').append(...steps.map(([, name]) => { const s = document.createElement('span'); s.textContent = name; return s; }));
+  $('ticks').append(...steps.map(([, name, short]) => { const s = document.createElement('span'); s.textContent = name; s.dataset.short = short; return s; }));
   // Like the app: only what the ruler picks is on the map, and it fills it.
   const picks = () => DISK.filter(f => f.days >= steps[+$('ruler').value][0]);
   function lay() {
@@ -191,7 +191,7 @@ function place(el, r) {
 $('wall').addEventListener('click', e => {
   const b = e.target.closest('.no'); if (!b) return;
   b.classList.remove('shake'); void b.offsetWidth; b.classList.add('shake');
-  $('said').textContent = b.dataset.no;
+  b.querySelector('em').textContent = $('said').textContent = b.dataset.no;
 });
 $('copy').addEventListener('click', async () => {
   try { await navigator.clipboard.writeText($('cmd').textContent); $('copy').textContent = 'Copied'; }

@@ -84,10 +84,10 @@ h1 span{display:block;white-space:nowrap}
 #map.none{background:rgb(26 32 28/.07);border-radius:12px}
 #map.none::after{content:"Nothing here is that old";position:absolute;inset:0;display:grid;place-items:center;font:800 clamp(24px,3vw,44px)/1 Sign,"DIN Alternate",sans-serif}
 .rule{position:relative;margin-top:26px}
-.bars{display:grid;grid-template-columns:repeat(9,1fr);gap:6px;height:84px;align-items:end}
+.bars{display:grid;grid-template-columns:repeat(9,minmax(0,1fr));gap:6px;height:84px;align-items:end}
 .bars i{display:block;background:var(--ink);opacity:.2;border-radius:3px;min-height:4px;transition:opacity .25s}
 .bars i.on{opacity:1}
-.ticks{display:grid;grid-template-columns:repeat(9,1fr);gap:6px;font-size:16px;color:var(--dim);margin-top:8px}
+.ticks{display:grid;grid-template-columns:repeat(9,minmax(0,1fr));gap:6px;font-size:16px;color:var(--dim);margin-top:8px}
 .ticks span.at{color:var(--ink);font-weight:600}
 .rule input{position:absolute;inset:0;width:100%;height:100%;margin:0;opacity:0;cursor:ew-resize}
 .rule:focus-within{outline:3px solid var(--worktree);outline-offset:8px;border-radius:4px}
@@ -107,6 +107,7 @@ h1 span{display:block;white-space:nowrap}
 .no b{font-weight:600;font-size:20px;line-height:1.25}
 .no em{font-style:normal;color:#b9c0b9}
 .no strong{margin-top:auto;font:800 clamp(27px,2.9vw,44px)/1 Sign,"DIN Alternate",sans-serif;padding-top:28px}
+#said{position:absolute;width:1px;height:1px;overflow:hidden;clip-path:inset(50%)}
 .no.shake{animation:no .5s}
 @keyframes no{15%{transform:rotate(-3.2deg)}35%{transform:rotate(2.6deg)}55%{transform:rotate(-1.6deg)}75%{transform:rotate(.8deg)}}
 
@@ -114,6 +115,7 @@ h1 span{display:block;white-space:nowrap}
 .term{padding:clamp(90px,13vw,180px) var(--pad) 0;display:grid;grid-template-columns:minmax(0,1fr) minmax(0,1.25fr);gap:40px 60px;align-items:center}
 .term h2{font-size:clamp(44px,5.6vw,88px)}
 .term .text{margin:22px 0}
+.term pre i{font-style:normal}
 .term pre{background:#121514;color:#ecefe8;border-radius:14px;padding:clamp(18px,2.2vw,34px);font:500 clamp(11px,1.02vw,15px)/1.75 var(--mono);overflow-x:auto}
 .b{color:#e39a3c}.d{color:#33bd83}.w{color:#7fabf0}.q{color:#8f9890}
 .cmd{display:flex;align-items:center;gap:14px;background:var(--panel);border-radius:12px;padding:6px 6px 6px 18px;max-width:100%}
@@ -128,6 +130,7 @@ html:not(.js) .cmd button{display:none}
 footer{padding:26px var(--pad) 34px;display:flex;flex-wrap:wrap;gap:8px 28px;font-size:16px;color:var(--dim)}
 footer span{margin-right:auto}
 
+@media(max-width:1100px){.term pre i{display:none}}
 @media(max-width:860px){
   .say{width:100%;padding-right:0}
   h1{font-size:min(17.2vw,13.5svh);margin-top:clamp(6px,2svh,24px)}
@@ -137,10 +140,12 @@ footer span{margin-right:auto}
   .back header,.back li,.age .row,.app .row,.term{grid-template-columns:minmax(0,1fr)}
   .back li{align-content:center;height:auto;min-height:calc(var(--h)*.62px);padding-top:18px;padding-bottom:18px;row-gap:8px}
   .back li .sign{font-size:clamp(34px,11vw,64px)}
-  .no,.no:nth-child(1),.no:nth-child(2){grid-column:1/-1;min-height:150px}
+  .no,.no:nth-child(1),.no:nth-child(2){grid-column:1/-1;min-height:186px}
   #map{height:118vw}
-  .ticks{font-size:12px}.ticks span{line-height:1.15}
-  .app img{width:172%;max-width:none}.app{overflow:clip}
+  .ticks{font-size:0;text-align:center}.ticks span::after{content:attr(data-short);font-size:15px}
+  .app picture{display:block;max-width:420px;margin:0 auto}.app img{border-radius:14px}
+  .term pre{padding:18px 14px;font-size:min(calc((100vw - 70px)/30.6),15px)}
+  footer span{width:100%}
 }
 @media(prefers-reduced-motion:reduce){html{scroll-behavior:auto}*{transition:none!important;animation-duration:0s!important;animation-delay:0s!important}}
 </style>
@@ -180,7 +185,7 @@ footer span{margin-right:auto}
 
 <section class="app">
   <div class="row"><h2>Regret it? Put it back.</h2><p class="text">Every folder returns to its place, straight from the Trash. When you’re sure, free the space: only what Worktrash moved is deleted, never the rest of your Trash.</p></div>
-  <img src="app.jpg?v=3da7b1b3" width="1860" height="1200" loading="lazy" alt="The Worktrash window: a map of folders sized by the space they take, with a list to pick from and a button to move 24 folders to the Trash">
+  <picture><source media="(max-width:860px)" srcset="app-phone.jpg?v=297d677c" width="814" height="1600"><img src="app.jpg?v=3da7b1b3" width="1860" height="1200" loading="lazy" alt="The Worktrash window: a map of folders sized by the space they take, with a list to pick from and buttons to move them to the Trash or put them back"></picture>
 </section>
 
 <section class="stay">
@@ -193,7 +198,7 @@ footer span{margin-right:auto}
     <button class="no" type="button" data-no="Nope. You were in there today."><b>harbor</b><em>target</em><strong>In use today</strong></button>
     <button class="no" type="button" data-no="Nope. Git tracks a file in it, so it’s source."><b>site</b><em>build</em><strong>Tracked by git</strong></button>
   </div>
-  <p class="text" id="said" role="status" style="min-height:1.5em"></p>
+  <p id="said" role="status"></p>
 </section>
 
 <section class="term" id="terminal">
@@ -202,14 +207,14 @@ footer span{margin-right:auto}
 <pre tabindex="0" aria-label="The worktrash picker in a terminal"> <b>47 GB picked, 24 of 33</b>
 
 &gt; [-] <b class="b">Builds</b>         8 of 11 picked, 25 GB
-    [x]   13 GB <span class="b">■■■■■■■■</span>  41d  ~/code/engine/target
-    [ ]  8.2 GB <span class="b">■■■■■</span>     12d  ~/code/orbit/target
-    [x]  6.1 GB <span class="b">■■■■</span>      95d  ~/code/shop-ios/DerivedData
+    [x]   13 GB <span class="b">■■■■■■■■</span>  41d  <i>~/code/</i>engine/target
+    [ ]  8.2 GB <span class="b">■■■■■</span>     12d  <i>~/code/</i>orbit/target
+    [x]  6.1 GB <span class="b">■■■■</span>      95d  <i>~/code/</i>shop-ios/DerivedData
   [-] <b class="d">Dependencies</b>   10 of 13 picked, 11 GB
-    [x]  5.3 GB <span class="d">■■■</span>       73d  ~/ml/voices/.venv
-    [ ]  3.1 GB <span class="d">■■</span>         9d  ~/ml/ranker/venv
+    [x]  5.3 GB <span class="d">■■■</span>       73d  <i>~/ml/</i>voices/.venv
+    [ ]  3.1 GB <span class="d">■■</span>         9d  <i>~/ml/</i>ranker/venv
   [-] <b class="w">Worktrees</b>      3 of 5 picked, 8.5 GB
-    [x]  5.9 GB <span class="w">■■■■</span>      34d  ~/code/engine-hot-reload
+    [x]  5.9 GB <span class="w">■■■■</span>      34d  <i>~/code/</i>engine-hot-reload
 
 <span class="q"> space pick   a all   n none   enter move to Trash</span></pre>
 </section>
@@ -224,6 +229,6 @@ footer span{margin-right:auto}
 
 <script src="matter.min.js"></script>
 <!-- ?v= is the start of page.js's sha256: change it with the file, or browsers mix an old script with a new page -->
-<script src="page.js?v=8dc8fb8d"></script>
+<script src="page.js?v=46668a71"></script>
 </body>
 </html>
