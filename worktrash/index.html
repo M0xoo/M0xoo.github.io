@@ -21,13 +21,13 @@
 @font-face{font-family:Barlow;font-weight:600;src:url(barlow-600.woff2) format("woff2");font-display:swap}
 :root{--paper:#e6e9e3;--panel:#f8f9f6;--ink:#1a201c;--dim:#525a54;
   --worktree:#2b6cc4;--deps:#1f9d6b;--build:#d9821b;--cache:#b2478f;
-  --pad:clamp(20px,4vw,64px);--mono:ui-monospace,"SF Mono",Menlo,Consolas,monospace}
+  --wide:1280px;--pad:max(clamp(20px,4vw,64px),(100% - var(--wide))/2);--mono:ui-monospace,"SF Mono",Menlo,Consolas,monospace}
 *{box-sizing:border-box}
 html{-webkit-text-size-adjust:100%;scroll-behavior:smooth}
 body{margin:0;background:var(--paper);color:var(--ink);font:500 18px/1.5 Barlow,system-ui,sans-serif;overflow-x:hidden}
 h1,h2,h3,p,ul,pre{margin:0;padding:0}
 h1,h2,.sign{font-family:Sign,"DIN Alternate","Arial Narrow",sans-serif;font-weight:800;letter-spacing:-.015em;text-wrap:balance}
-h2{font-size:clamp(44px,7.4vw,112px);line-height:.94}
+h2{font-size:clamp(44px,7.4vw,96px);line-height:.94}
 a{color:inherit;text-underline-offset:.2em;text-decoration-thickness:1.5px}
 button{font:inherit;color:inherit;background:none;border:0;padding:0;cursor:pointer}
 :focus-visible{outline:3px solid var(--worktree);outline-offset:3px}
@@ -47,30 +47,25 @@ button{font:inherit;color:inherit;background:none;border:0;padding:0;cursor:poin
 @container (max-width:78px){.tile .sign,.tile small{display:none}}
 
 /* first screen */
-.hero{position:relative;height:100vh;height:100svh;min-height:600px;overflow:hidden}
-.say{position:absolute;left:0;top:0;width:63%;padding:26px var(--pad) 0;z-index:1}
-.up .say{z-index:3}
-/* Words wait behind the tiles. If the script never runs, they show anyway. */
-.js .say{animation:words 0s 2.5s backwards}
-@keyframes words{from{opacity:0}}
-.packed .say{animation:none}
-.packed .say>:not(.do),.packed .get,.packed:not(.home) .again{opacity:0}
-.packed.home .say>:not(.do),.packed.home .get{visibility:hidden}
-.home .say{z-index:3}
-.home .again{background:var(--ink);color:var(--panel);text-decoration:none;border-radius:12px;padding:16px 22px;margin-left:0}
-.home .get{position:absolute}
-nav{display:flex;align-items:center;gap:28px;font-weight:600;font-size:17px}
+.hero{display:flex;flex-direction:column;height:100vh;height:100svh;min-height:600px;padding:0 var(--pad);overflow:clip}
+nav{display:flex;align-items:center;gap:28px;font-weight:600;font-size:17px;padding:20px 0}
 nav a{text-decoration:none}nav a:hover{text-decoration:underline}
 nav .name{display:flex;align-items:center;gap:10px;font-size:24px;margin-right:auto;letter-spacing:0}
 nav .name:hover{text-decoration:none}nav img{width:34px;height:34px}
-h1{font-size:clamp(56px,min(9.3vw,19vh),190px);line-height:.88;margin:clamp(22px,7.5vh,92px) 0 clamp(14px,2.6vh,28px) -.03em}
+#stage{position:relative;flex:1;min-height:0}
+.say{position:absolute;left:0;top:0;width:63%;padding-right:24px;z-index:3}
+h1{font-size:clamp(56px,min(8.6vw,18vh),124px);line-height:.88;margin:clamp(10px,4.5vh,52px) 0 clamp(14px,2.6vh,28px) -.03em}
 h1 span{display:block;white-space:nowrap}
-.lead{font-size:clamp(17px,1.55vw,23px);line-height:1.42;max-width:31em;text-wrap:pretty}
+.lead{font-size:clamp(17px,1.55vw,21px);line-height:1.42;max-width:31em;text-wrap:pretty}
 .do{display:flex;flex-wrap:wrap;align-items:center;gap:12px 22px;margin-top:clamp(14px,2.8vh,30px)}
 .get{display:inline-block;background:var(--ink);color:var(--panel);font-weight:600;font-size:19px;line-height:1;padding:19px 26px;border-radius:12px;text-decoration:none;transition:background .15s}
 .get:hover{background:#38423b}
 .again{font-weight:600;text-decoration:underline;text-underline-offset:.2em;text-decoration-thickness:1.5px;padding:10px 0}
 html:not(.js) .again{display:none}
+/* Everything put back: the disk is full again, and only the button shows. */
+.home .say>:not(.do),.home .get{visibility:hidden}
+.home .get{position:absolute}
+.home .again{background:var(--ink);color:var(--panel);text-decoration:none;border-radius:12px;padding:16px 22px}
 #yard{position:absolute;inset:0;z-index:2;pointer-events:none}
 #yard .tile{will-change:transform}
 #yard .loose{pointer-events:auto;cursor:grab;touch-action:none}
@@ -135,15 +130,15 @@ html:not(.js) .cmd button{display:none}
 
 /* room */
 .room{padding:clamp(150px,24vw,360px) var(--pad) clamp(90px,12vw,170px);text-align:center}
-.room h2{font-size:clamp(56px,11.5vw,190px)}
+.room h2{font-size:clamp(56px,11.5vw,150px)}
 .room .do{justify-content:center;margin-top:36px}
 footer{padding:26px var(--pad) 34px;display:flex;flex-wrap:wrap;gap:8px 28px;font-size:16px;color:var(--dim)}
 footer span{margin-right:auto}
 
 @media(max-width:860px){
-  .say{width:100%;padding-top:16px}
-  h1{font-size:min(17.4vw,13.5svh);margin-top:clamp(16px,4svh,44px)}
-  nav{gap:18px;font-size:16px}nav .name{font-size:21px}
+  .say{width:100%;padding-right:0}
+  h1{font-size:min(17.2vw,13.5svh);margin-top:clamp(6px,2svh,24px)}
+  nav{gap:18px;font-size:16px;padding:14px 0}nav .name{font-size:21px}
   .lead{font-size:17px;line-height:1.38}
   .get{padding:17px 20px;font-size:18px}
   .back header,.back li,.age .row,.app .row,.term{grid-template-columns:minmax(0,1fr)}
@@ -160,13 +155,15 @@ footer span{margin-right:auto}
 <body>
 
 <section class="hero" id="hero">
+  <nav aria-label="Main"><a class="name sign" href="#hero"><img src="icon.png" alt="" width="34" height="34">Worktrash</a><a href="#terminal">Terminal</a><a href="https://github.com/WispAgents/worktrash">GitHub</a></nav>
+  <div id="stage">
   <div class="say">
-    <nav aria-label="Main"><a class="name sign" href="#hero"><img src="icon.png" alt="" width="34" height="34">Worktrash</a><a href="#terminal">Terminal</a><a href="https://github.com/WispAgents/worktrash">GitHub</a></nav>
     <h1><span>Lose 47 GB.</span><span>Miss nothing.</span></h1>
     <p class="lead">Worktrash finds what your work left behind: old builds, node_modules, finished git worktrees. You pick, and they go in the Trash.</p>
     <div class="do"><a class="get" href="https://github.com/WispAgents/worktrash/releases/latest/download/Worktrash.dmg">Download for Mac</a><button class="again" id="again" type="button">Put it all back</button></div>
   </div>
   <div id="yard" aria-hidden="true"></div>
+  </div>
 </section>
 
 <main>
