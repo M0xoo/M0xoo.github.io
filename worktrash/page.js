@@ -198,3 +198,23 @@ $('copy').addEventListener('click', async () => {
   catch { getSelection().selectAllChildren($('cmd')); $('copy').textContent = 'Press ⌘C'; }
   setTimeout(() => { $('copy').textContent = 'Copy'; }, 1800);
 });
+
+// Counts download clicks in PostHog (events: worktrash download, worktrash releases opened). One request per click:
+// no PostHog script, no cookie, nothing stored, a new random id each time. Only on the live site, so previews don't count.
+function count(e) {
+  const a = e.target.closest?.('a[data-count]');
+  if (!a || e.button > 1 || location.hostname !== 'mokh.xyz') return;
+  try {
+    fetch('https://us.i.posthog.com/i/v0/e/', { method: 'POST', mode: 'no-cors', keepalive: true, body: JSON.stringify({
+      api_key: 'phc_wowwZkbP8e4zYuwT67JtX6oxdPwkMWL5kKnrUmYYXhcD', // public, write-only
+      event: a.dataset.count, distinct_id: crypto.randomUUID(),
+      properties: {
+        where: a.dataset.where, what: a.href.split('/').pop(), $process_person_profile: false,
+        $current_url: location.href, $host: location.hostname, $pathname: location.pathname,
+        $referrer: document.referrer || '$direct', $raw_user_agent: navigator.userAgent,
+      },
+    }) }).catch(() => {});
+  } catch {} // counting never gets in the way of the download
+}
+addEventListener('click', count);
+addEventListener('auxclick', count); // middle click: a new tab
