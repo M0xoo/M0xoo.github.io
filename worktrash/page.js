@@ -66,13 +66,15 @@ function place(el, r) {
   el.style.transform = `translate(${r.x + GAP / 2}px,${r.y + GAP / 2}px)`;
 }
 
-// ---- First screen: the full disk, and what falls out of it ----
+// ---- First screen: a pile already on the floor. It can be thrown around, put back, and dropped again ----
 (function hero() {
   if (!window.Matter) return;
   const { Engine, Bodies, Body, Composite, Constraint, Sleeping } = Matter;
-  const root = $('hero'), yard = $('yard'), say = root.querySelector('.say'), again = $('again');
+  const root = $('stage'), yard = $('yard'), say = root.querySelector('.say'), again = $('again');
   let W, H, tiles, engine, raf = 0, out = false, held = null, timers = [], shown = true, last = 0, late = 0, since = 0;
   const STEP = 1000 / 60;
+  let seed = 7;
+  const chance = () => (seed = seed * 16807 % 2147483647) / 2147483647; // the same pile on every visit
 
   function build() {
     cancelAnimationFrame(raf); raf = 0; timers.forEach(clearTimeout); timers = []; held = null;
@@ -83,9 +85,9 @@ function place(el, r) {
     const pad = GAP / 2;
     const a = tall ? squarify(go, pad, pad, W - GAP, cut - pad, .008) : squarify(go, pad, pad, cut - pad, H - GAP, .006);
     const b = tall ? squarify(keep.filter(f => f.mb > 3000), pad, cut, W - GAP, H - cut - pad) : squarify(keep, cut, pad, W - cut - pad, H - GAP);
-    yard.replaceChildren(); root.classList.add('packed'); root.classList.remove('up', 'home');
+    yard.replaceChildren(); root.classList.remove('home');
     for (const r of b) { const el = tile(r.f, ago(r.f.days)); el.classList.add('pale'); place(el, r); yard.append(el); }
-    engine = Engine.create({ enableSleeping: true });
+    seed = 7; engine = Engine.create({ enableSleeping: true });
     engine.gravity.y = 1.5;
     // The pile fits the room under the words, whatever the screen.
     const box = tall ? { r: W, b: cut } : { r: cut, b: H };
@@ -107,7 +109,7 @@ function place(el, r) {
     const w = t.r.w - GAP, h = t.r.h - GAP;
     t.s = 1; t.w = w; t.h = h;
     t.body = Bodies.rectangle(t.r.x + t.r.w / 2, t.r.y + t.r.h / 2, w, h, { friction: .5, restitution: .18, density: .001, sleepThreshold: 40, collisionFilter: { category: 1, mask: 2 } });
-    Body.setAngularVelocity(t.body, (Math.random() - .5) * .05);
+    Body.setAngularVelocity(t.body, (chance() - .5) * .05);
     Composite.add(engine.world, t.body);
     t.el.classList.add('loose');
   }
@@ -123,7 +125,7 @@ function place(el, r) {
     for (const t of tiles) if (t.body) {
       const p = t.body.position;
       if (p.y > t.box.b + 60 || p.x < -60 || p.x > t.box.r + 60 || p.y < -H * 2) {
-        Body.setPosition(t.body, { x: t.box.r * (.15 + .7 * Math.random()), y: -60 - 300 * Math.random() }); Body.setVelocity(t.body, { x: 0, y: 0 });
+        Body.setPosition(t.body, { x: t.box.r * (.15 + .7 * chance()), y: -60 - 300 * chance() }); Body.setVelocity(t.body, { x: 0, y: 0 });
       }
     }
   }
@@ -144,19 +146,17 @@ function place(el, r) {
     late = Math.min(50, late + now - last); last = now;
     for (; late >= STEP; late -= STEP) step(STEP);
     draw();
-    // Once everything has dropped below the words, they come to the front, so the links work.
-    if (!timers.length && tiles.every(t => t.s === t.k)) root.classList.add('up');
     if (!calm()) raf = requestAnimationFrame(loop); else root.dataset.calm = 1;
   }
   function wake() { since = performance.now(); if (!raf && shown && out) { last = performance.now(); raf = requestAnimationFrame(loop); } }
 
   function drop(now) {
-    out = true; delete root.dataset.calm; root.classList.remove('packed', 'home'); again.textContent = 'Put it all back';
+    out = true; delete root.dataset.calm; root.classList.remove('home'); again.textContent = 'Put it all back';
     const order = [...tiles].sort((p, q) => (q.r.y + q.r.h) - (p.r.y + p.r.h));
     if (now) {
       order.forEach(loosen);
       for (let i = 0; i < 500; i++) step(STEP);
-      draw(); root.classList.add('up'); return;
+      draw(); root.dataset.calm = 1; return;
     }
     order.forEach((t, i) => {
       const id = setTimeout(() => { timers = timers.filter(x => x !== id); loosen(t); wake(); }, 40 + i * 38);
@@ -165,7 +165,7 @@ function place(el, r) {
   }
   function putBack() {
     out = false; again.textContent = 'Throw it out again';
-    root.classList.remove('up'); root.classList.add('packed', 'home');
+    root.classList.add('home');
     timers.forEach(clearTimeout); timers = []; cancelAnimationFrame(raf); raf = 0; held = null;
     tiles.forEach((t, i) => {
       if (!t.body) return;
@@ -208,8 +208,10 @@ function place(el, r) {
     const was = out; build(); if (was) drop(true);
   });
 
-  const start = () => { build(); if (still.matches || scrollY > innerHeight * .5) drop(true); else timers.push(setTimeout(() => { timers = []; drop(false); }, 1000)); };
-  Promise.race([document.fonts.ready, new Promise(r => setTimeout(r, 1200))]).then(start);
+  build(); drop(true);
+  // The words may change height when their font arrives.
+  const tall = say.offsetHeight;
+  document.fonts.ready.then(() => { if (out && Math.abs(say.offsetHeight - tall) > 4) { build(); drop(true); } });
 })();
 
 // ---- The ruler ----
