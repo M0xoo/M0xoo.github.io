@@ -16,7 +16,6 @@ const DISK = [
 ].map(([kind, name, dir, mb, days]) => ({ kind, name, dir, mb, days }));
 
 const $ = id => document.getElementById(id);
-const still = matchMedia('(prefers-reduced-motion:reduce)');
 const size = mb => mb >= 9950 ? Math.round(mb / 1000) + ' GB' : mb >= 1000 ? (mb / 1000).toFixed(1) + ' GB' : mb + ' MB';
 const sum = list => list.reduce((n, f) => n + f.mb, 0);
 const ago = d => d === 0 ? 'in use today' : `used ${d} days ago`;
@@ -66,132 +65,84 @@ function place(el, r) {
   el.style.transform = `translate(${r.x + GAP / 2}px,${r.y + GAP / 2}px)`;
 }
 
-// ---- First screen: a pile already on the floor. It can be thrown around, put back, and dropped again ----
+// ---- First screen: what was thrown out, in a pile. It's at rest when the page opens; tiles can be dragged ----
 (function hero() {
   if (!window.Matter) return;
   const { Engine, Bodies, Body, Composite, Constraint, Sleeping } = Matter;
-  const root = $('stage'), yard = $('yard'), say = root.querySelector('.say'), again = $('again');
-  let W, H, tiles, engine, raf = 0, out = false, held = null, timers = [], shown = true, last = 0, late = 0, since = 0;
+  const root = $('stage'), yard = $('yard'), say = root.querySelector('.say');
   const STEP = 1000 / 60;
-  let seed = 7;
-  const chance = () => (seed = seed * 16807 % 2147483647) / 2147483647; // the same pile on every visit
+  let W, H, box, tiles, engine, raf = 0, held = null, shown = true, last = 0, late = 0, since = 0;
 
   function build() {
-    cancelAnimationFrame(raf); raf = 0; timers.forEach(clearTimeout); timers = []; held = null;
+    cancelAnimationFrame(raf); raf = 0; held = null;
     W = root.clientWidth; H = root.clientHeight;
-    const tall = W <= 860;
+    const tall = W <= 860, pad = GAP / 2;
     const go = DISK.filter(f => f.days >= 30), keep = DISK.filter(f => f.days < 30);
     const cut = tall ? H * .85 : W * .63;
-    const pad = GAP / 2;
     const a = tall ? squarify(go, pad, pad, W - GAP, cut - pad, .008) : squarify(go, pad, pad, cut - pad, H - GAP, .006);
     const b = tall ? squarify(keep.filter(f => f.mb > 3000), pad, cut, W - GAP, H - cut - pad) : squarify(keep, cut, pad, W - cut - pad, H - GAP);
-    yard.replaceChildren(); root.classList.remove('home');
+    yard.replaceChildren();
     for (const r of b) { const el = tile(r.f, ago(r.f.days)); el.classList.add('pale'); place(el, r); yard.append(el); }
-    seed = 7; engine = Engine.create({ enableSleeping: true });
-    engine.gravity.y = 1.5;
     // The pile fits the room under the words, whatever the screen.
-    const box = tall ? { r: W, b: cut } : { r: cut, b: H };
-    const top = say.getBoundingClientRect().bottom - root.getBoundingClientRect().top + 14;
-    const room = Math.max(40, box.b - top) * box.r;
-    const k = Math.min(.46, Math.sqrt(.43 * room / a.reduce((n, r) => n + r.w * r.h, 0)));
-    const wall = (x, y, w, h) => Bodies.rectangle(x, y, w, h, { isStatic: true, friction: .6, collisionFilter: { category: 2 } });
+    box = tall ? { r: W, b: cut } : { r: cut, b: H };
+    const room = Math.max(40, box.b - say.offsetHeight - 14) * box.r;
+    const k = Math.min(.46, Math.sqrt(.36 * room / a.reduce((n, r) => n + r.w * r.h, 0)));
+    engine = Engine.create({ enableSleeping: true });
+    engine.gravity.y = 1.5;
+    const wall = (x, y, w, h) => Bodies.rectangle(x, y, w, h, { isStatic: true, friction: .6 });
     Composite.add(engine.world, [wall(box.r / 2, box.b + 200, box.r + 800, 400), wall(-200, H / 2, 400, H * 6), wall(box.r + 200, H / 2, 400, H * 6)]);
+    let seed = 7;
+    const chance = () => (seed = seed * 16807 % 2147483647) / 2147483647; // the same pile on every visit
     tiles = a.map(r => {
-      const el = tile(r.f); place(el, r); yard.append(el);
-      const t = { el, r, k, s: 1, body: null, w: 0, h: 0, box };
+      const w = (r.w - GAP) * k, h = (r.h - GAP) * k, el = tile(r.f);
+      const body = Bodies.rectangle(r.x + r.w / 2, r.y + r.h / 2, w, h, { friction: .5, restitution: .18, density: .001, sleepThreshold: 40, angle: (chance() - .5) * .5 });
+      Body.setAngularVelocity(body, (chance() - .5) * .05);
+      Composite.add(engine.world, body);
+      el.classList.add('loose');
+      el.style.width = w + 'px'; el.style.height = h + 'px';
+      const t = { el, body, w, h };
       el.addEventListener('pointerdown', e => grab(t, e));
+      yard.append(el);
       return t;
     });
+    for (let i = 0; i < 500 && !tiles.every(t => t.body.isSleeping); i++) step();
+    draw();
   }
 
-  function loosen(t) {
-    if (t.body) return;
-    const w = t.r.w - GAP, h = t.r.h - GAP;
-    t.s = 1; t.w = w; t.h = h;
-    t.body = Bodies.rectangle(t.r.x + t.r.w / 2, t.r.y + t.r.h / 2, w, h, { friction: .5, restitution: .18, density: .001, sleepThreshold: 40, collisionFilter: { category: 1, mask: 2 } });
-    Body.setAngularVelocity(t.body, (chance() - .5) * .05);
-    Composite.add(engine.world, t.body);
-    t.el.classList.add('loose');
-  }
-
-  function step(dt) {
-    for (const t of tiles) if (t.body && t.s > t.k) {
-      const to = Math.max(t.k, t.s - dt / 340 * (1 - t.k));
-      Body.scale(t.body, to / t.s, to / t.s);
-      t.s = to;
-      if (to === t.k) t.body.collisionFilter.mask = -1; // small enough to land on the others
-    }
-    Engine.update(engine, dt);
-    for (const t of tiles) if (t.body) {
-      const p = t.body.position;
-      if (p.y > t.box.b + 60 || p.x < -60 || p.x > t.box.r + 60 || p.y < -H * 2) {
-        Body.setPosition(t.body, { x: t.box.r * (.15 + .7 * chance()), y: -60 - 300 * chance() }); Body.setVelocity(t.body, { x: 0, y: 0 });
+  function step() {
+    Engine.update(engine, STEP);
+    for (const { body } of tiles) {
+      const p = body.position;
+      if (p.y > box.b + 60 || p.x < -60 || p.x > box.r + 60 || p.y < -H * 2) {
+        Body.setPosition(body, { x: box.r / 2, y: -60 }); Body.setVelocity(body, { x: 0, y: 0 });
       }
     }
   }
   function draw() {
-    for (const t of tiles) if (t.body) {
-      const w = t.w * t.s, h = t.h * t.s, p = t.body.position;
-      if (t.drawn !== t.s) { t.el.style.width = w + 'px'; t.el.style.height = h + 'px'; t.drawn = t.s; }
-      t.el.style.transform = `translate(${p.x - w / 2}px,${p.y - h / 2}px) rotate(${t.body.angle}rad)`;
-    }
+    for (const t of tiles) t.el.style.transform = `translate(${t.body.position.x - t.w / 2}px,${t.body.position.y - t.h / 2}px) rotate(${t.body.angle}rad)`;
   }
-  // At rest, or still trembling 7 seconds after the last touch: stop either way.
-  const calm = () => !held && !timers.length && tiles.every(t => t.body && t.s === t.k && (t.body.isSleeping || last - since > 7000));
+  // Only runs after someone drags a tile, until all is at rest, or 7 seconds after they let go.
   function loop(now) {
     raf = 0;
-    if (!shown || !out) return;
-    // Fixed steps, so a 120 Hz screen doesn't fall twice as fast.
-    // What's left of a step waits for the next frame: uneven steps make the pile explode.
+    if (!shown) return;
+    // Equal steps, what's left waits for the next frame: uneven ones make the pile explode.
     late = Math.min(50, late + now - last); last = now;
-    for (; late >= STEP; late -= STEP) step(STEP);
+    for (; late >= STEP; late -= STEP) step();
     draw();
-    if (!calm()) raf = requestAnimationFrame(loop); else root.dataset.calm = 1;
+    if (held || (now - since < 7000 && !tiles.every(t => t.body.isSleeping))) raf = requestAnimationFrame(loop);
   }
-  function wake() { since = performance.now(); if (!raf && shown && out) { last = performance.now(); raf = requestAnimationFrame(loop); } }
-
-  function drop(now) {
-    out = true; delete root.dataset.calm; root.classList.remove('home'); again.textContent = 'Put it all back';
-    const order = [...tiles].sort((p, q) => (q.r.y + q.r.h) - (p.r.y + p.r.h));
-    if (now) {
-      order.forEach(loosen);
-      for (let i = 0; i < 500; i++) step(STEP);
-      draw(); root.dataset.calm = 1; return;
-    }
-    order.forEach((t, i) => {
-      const id = setTimeout(() => { timers = timers.filter(x => x !== id); loosen(t); wake(); }, 40 + i * 38);
-      timers.push(id);
-    });
-  }
-  function putBack() {
-    out = false; again.textContent = 'Throw it out again';
-    root.classList.add('home');
-    timers.forEach(clearTimeout); timers = []; cancelAnimationFrame(raf); raf = 0; held = null;
-    tiles.forEach((t, i) => {
-      if (!t.body) return;
-      const p = t.body.position, w = t.w * t.s, h = t.h * t.s;
-      const turn = Math.atan2(Math.sin(t.body.angle), Math.cos(t.body.angle));
-      Composite.remove(engine.world, t.body); t.body = null; t.drawn = 0;
-      t.el.classList.remove('loose', 'held');
-      const from = { width: w + 'px', height: h + 'px', transform: `translate(${p.x - w / 2}px,${p.y - h / 2}px) rotate(${turn}rad)` };
-      place(t.el, t.r);
-      const to = { width: t.el.style.width, height: t.el.style.height, transform: t.el.style.transform + ' rotate(0rad)' };
-      if (!still.matches) t.el.animate([from, to], { duration: 620, delay: i * 14, easing: 'cubic-bezier(.2,.85,.25,1)', fill: 'backwards' });
-    });
-  }
+  function wake() { since = performance.now(); if (!raf && shown) { last = since; raf = requestAnimationFrame(loop); } }
 
   function grab(t, e) {
-    if (!t.body || t.s !== t.k) return;
     e.preventDefault();
     const at = ev => { const b = root.getBoundingClientRect(); return { x: ev.clientX - b.left, y: ev.clientY - b.top }; };
-    const p = at(e);
-    tiles.forEach(o => o.body && Sleeping.set(o.body, false));
-    held = Constraint.create({ pointA: p, bodyB: t.body, pointB: { x: p.x - t.body.position.x, y: p.y - t.body.position.y }, length: 0, stiffness: .12, damping: .1 });
-    const mine = held;
-    Composite.add(engine.world, held); t.el.classList.add('held'); t.el.setPointerCapture(e.pointerId);
-    const move = ev => { mine.pointA = at(ev); Sleeping.set(t.body || mine.bodyB, false); wake(); };
+    const p = at(e), world = engine.world;
+    tiles.forEach(o => Sleeping.set(o.body, false));
+    const mine = held = Constraint.create({ pointA: p, bodyB: t.body, pointB: { x: p.x - t.body.position.x, y: p.y - t.body.position.y }, length: 0, stiffness: .12, damping: .1 });
+    Composite.add(world, mine); t.el.classList.add('held'); t.el.setPointerCapture(e.pointerId);
+    const move = ev => { mine.pointA = at(ev); Sleeping.set(t.body, false); wake(); };
     const end = () => {
-      Composite.remove(engine.world, mine); if (held === mine) held = null; t.el.classList.remove('held');
+      Composite.remove(world, mine); if (held === mine) held = null; t.el.classList.remove('held');
       t.el.removeEventListener('pointermove', move); t.el.removeEventListener('pointerup', end); t.el.removeEventListener('pointercancel', end);
       wake();
     };
@@ -199,19 +150,10 @@ function place(el, r) {
     wake();
   }
 
-  again.addEventListener('click', () => {
-    if (out) putBack(); else drop(still.matches);
-  });
-  new IntersectionObserver(([e]) => { shown = e.isIntersecting; if (shown) wake(); }).observe(root);
-  addEventListener('resize', () => {
-    if (root.clientWidth === W && Math.abs(root.clientHeight - H) < 90) return;
-    const was = out; build(); if (was) drop(true);
-  });
-
-  build(); drop(true);
-  // The words may change height when their font arrives.
-  const tall = say.offsetHeight;
-  document.fonts.ready.then(() => { if (out && Math.abs(say.offsetHeight - tall) > 4) { build(); drop(true); } });
+  new IntersectionObserver(([e]) => { shown = e.isIntersecting; if (shown && raf === 0 && last) wake(); }).observe(root);
+  addEventListener('resize', () => { if (tiles && (root.clientWidth !== W || Math.abs(root.clientHeight - H) >= 90)) build(); });
+  // The fonts are inside the page, so this is before anything is seen: the pile is laid out once.
+  Promise.all(['800 20px Sign', '500 20px Barlow'].map(f => document.fonts.load(f))).catch(() => {}).then(build);
 })();
 
 // ---- The ruler ----
