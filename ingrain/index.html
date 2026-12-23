@@ -86,7 +86,7 @@ footer .w{display:flex;flex-wrap:wrap;gap:12px 28px;align-items:center}footer .b
     <h1>Your coding agent is a goldfish.</h1>
     <p>Quick, keen, and every session it forgets what your team decided. ingrain puts a sign in the bowl, and stops the agent if it swims past.</p>
     <div class="os" role="group" aria-label="Your system"><button data-os="mac" aria-pressed="true">Mac</button><button data-os="linux" aria-pressed="false">Linux</button><button data-os="win" aria-pressed="false">Windows</button></div>
-    <button class="cta" id="cp"><span id="cmd">brew install wispagents/tap/ingrain</span> <b>Copy</b></button><a class="cta" id="dl" href="https://github.com/WispAgents/ingrain/releases/download/v0.4.0/ingrain-v0.4.0-x86_64-pc-windows-msvc.zip" hidden>ingrain for Windows <b>Download</b></a>
+    <button class="cta" id="cp"><span id="cmd">brew install wispagents/tap/ingrain</span> <b>Copy</b></button><a class="cta" id="dl" href="https://github.com/WispAgents/ingrain/releases/download/v0.5.0/ingrain-v0.5.0-x86_64-pc-windows-msvc.zip" hidden>ingrain for Windows <b>Download</b></a>
     <div class="how" id="how">Or get the binary from the <a href="https://github.com/WispAgents/ingrain/releases/latest">releases page</a>.</div></div>
   <div class="tank" id="tank"><div class="bub" id="bub"></div>
     <svg viewBox="0 0 640 592" role="img" aria-label="A goldfish swimming laps in a bowl">
@@ -106,13 +106,13 @@ footer .w{display:flex;flex-wrap:wrap;gap:12px 28px;align-items:center}footer .b
 <main>
 <section class="cream"><div class="w"><h2>A sign, then a wall.</h2><p class="lede">First a reminder, right before the edit. If the agent swims past it, the edit, the commit or the pull request stops there.</p>
  <div class="laps">
-  <div><b>It’s told</b><span>As Claude Code goes to change a file, it’s shown the decisions for that file. Only those.</span><pre>D-0001: Fix a failing test. Never skip it. (why: skipped tests hide real bugs)</pre></div>
+  <div><b>It’s told</b><span>As Claude Code or Codex goes to change a file, it’s shown the decisions for that file. Only those.</span><pre>D-0001: Fix a failing test. Never skip it. (why: skipped tests hide real bugs)</pre></div>
   <div><b>It’s stopped</b><span>If the edit breaks one anyway, it never reaches the file. The agent gets the reason and tries again.</span><pre>This edit breaks accepted project decisions, so it wasn't applied:
 - tests/checkout.test.ts:3 matches `test.skip(…)`: …</pre></div>
-  <div><b>It’s caught</b><span>A git hook and a pull request check read every added line. That covers Codex, Cursor, Copilot, Gemini CLI, and people.</span><pre>tests/checkout.test.ts:3  D-0001 matches `test.skip(…)`: …</pre></div>
+  <div><b>It’s caught</b><span>A git hook and a pull request check read every added line. That covers Cursor, Copilot, Gemini CLI, and people.</span><pre>tests/checkout.test.ts:3  D-0001 matches `test.skip(…)`: …</pre></div>
  </div></div></section>
 <section><div class="w side"><div><h2>You write the signs.</h2><p class="lede">One sentence and a reason, in a small file you commit. The agent can suggest a new one. Once ingrain is set up, only a person can put it up or take it down.</p><p class="small">Already have an AGENTS.md? ingrain drafts the signs from it, using Claude Code or your Anthropic API key.</p></div><img src="inbox.jpg" loading="lazy" alt="The ingrain viewer: a proposed decision with its reason, and buttons to reject or accept"></div></section>
-<section class="deep"><div class="w"><h2>Whatever’s in your bowl.</h2><p class="lede">Claude Code is stopped mid-edit. The others read your decisions through AGENTS.md, and are stopped at the commit.</p>
+<section class="deep"><div class="w"><h2>Whatever’s in your bowl.</h2><p class="lede">Claude Code and Codex are stopped mid-edit. The others read your decisions through AGENTS.md, and are stopped at the commit.</p>
  <div class="shoal" id="shoal"></div></div></section>
 <section class="get" id="get"><div class="w"><h2>Get a sign up today.</h2>
 <div class="os" role="group" aria-label="Your system"><button data-os="mac" aria-pressed="true">Mac</button><button data-os="linux" aria-pressed="false">Linux</button><button data-os="win" aria-pressed="false">Windows</button></div>
@@ -124,15 +124,15 @@ ingrain decisions add "Fix a failing test. Never skip it." \
 git add decisions .corrections .claude/settings.json AGENTS.md
 git commit -m "Add ingrain"</pre>
 <p>The <code>--forbid-pattern</code> part is the check that blocks. Without a check, the agent is told but not stopped. You can forbid code patterns, imports or packages.</p>
-
+<p>On Codex, use <code>ingrain init --agents-md --codex</code>, run <code>/hooks</code> once in Codex to trust it, and commit <code>.codex/hooks.json</code> too.</p>
 <p>Or run <code>npx skills add WispAgents/ingrain</code> and ask your agent to “set up ingrain in this repo”.</p>
-<p>Each teammate runs <code>ingrain init</code> once to get the commit hook. For the pull request check, add <code>uses: WispAgents/ingrain/action@v0.4.0</code> to a workflow.</p>
+<p>Each teammate runs <code>ingrain init</code> once to get the commit hook. For the pull request check, add <code>uses: WispAgents/ingrain/action@v0.5.0</code> to a workflow.</p>
 <p>Free and open source, for macOS, Linux and Windows.</p></div></section>
 </main>
 <footer><div class="w"><a class="brand" href="#top"><svg viewBox="0 0 64 64" aria-hidden="true"><g fill="none" stroke="currentColor" stroke-width="5"><path d="M4 13H14C22 13 23 6 32 6S42 13 50 13H60"/><path d="M4 22.5H14C22 22.5 23 15.5 32 15.5S42 22.5 50 22.5H60"/><path d="M4 32H19M45 32H60"/><path d="M4 41.5H14C22 41.5 23 48.5 32 48.5S42 41.5 50 41.5H60"/><path d="M4 51H14C22 51 23 58 32 58S42 51 50 51H60"/></g><circle cx="32" cy="32" r="7.5" fill="var(--mark)"/></svg>ingrain</a><a href="https://github.com/WispAgents/ingrain">GitHub</a><a href="https://wispagents.github.io/ingrain/">Docs</a><a href="https://github.com/WispAgents/ingrain/releases/latest">Downloads</a><a href="https://trywisp.dev/">Wisp Agents</a></div></footer>
 <script>
 (()=>{
-const $=i=>document.getElementById(i),V='v0.4.0',R='https://github.com/WispAgents/ingrain/releases/',zip=a=>R+'download/'+V+'/ingrain-'+V+'-'+a+'-pc-windows-msvc.zip',src='https://wispagents.github.io/ingrain/install.html';
+const $=i=>document.getElementById(i),V='v0.5.0',R='https://github.com/WispAgents/ingrain/releases/',zip=a=>R+'download/'+V+'/ingrain-'+V+'-'+a+'-pc-windows-msvc.zip',src='https://wispagents.github.io/ingrain/install.html';
 const O={
  mac:['brew install wispagents/tap/ingrain','Or get the binary from the <a href="'+R+'latest">releases page</a>.'],
  linux:['curl -fsSL '+R+'download/'+V+'/ingrain-'+V+'-$(uname -m)-unknown-linux-gnu.tar.gz | sudo tar -xz -C /usr/local/bin ingrain','For Ubuntu 24.04, Debian 13, Fedora 40 or newer. On an older one, <a href="'+src+'">build it with Cargo</a>.'],
