@@ -188,6 +188,10 @@ function place(el, r) {
   pick();
 })();
 
+// ---- The old parts of a build: out, and back ----
+$('oldpart').addEventListener('click', () => { $('split').classList.add('out'); $('refit').focus({ preventScroll: true }); });
+$('refit').addEventListener('click', () => { $('split').classList.remove('out'); $('oldpart').focus({ preventScroll: true }); });
+
 $('wall').addEventListener('click', e => {
   const b = e.target.closest('.no'); if (!b) return;
   b.classList.remove('shake'); void b.offsetWidth; b.classList.add('shake');
