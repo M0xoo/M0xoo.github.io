@@ -70,15 +70,15 @@ button,select{font:inherit;color:inherit;cursor:pointer}:focus-visible{outline:3
 <div class="scene" id="scene"><div class="hero" id="hero"></div><div class="talk" id="talk"></div><div class="tally" id="tally"></div></div></div></section>
 
 
-<section class="shopq"><div class="w"><h2>What a buyer sees in the App Store</h2><p>We tried eight searches in four countries. The number is Nimvo's place in the results. Tap a search to see it on the phone.</p>
+<section class="shopq" data-sec="shopq"><div class="w"><h2>What a buyer sees in the App Store</h2><p>We tried eight searches in four countries. The number is Nimvo's place in the results. Tap a search to see it on the phone.</p>
 <div class="duo"><div><div class="lands" id="lands" role="group" aria-label="Country"></div><div class="asks" id="asks" role="group" aria-label="Search"></div></div><div class="phone" id="phone" aria-live="polite"></div></div></div></section>
 
-<section class="why"><div class="w"><h2>Why AI misses Nimvo</h2><div class="three">
+<section class="why" data-sec="why"><div class="w"><h2>Why AI misses Nimvo</h2><div class="three">
 <div><b>3 of 20</b><h3>Google shows few of its pages</h3><p>Nimvo's site lists 20 pages. Google showed us 3, and its comparison with six rivals wasn't one of them. None turned up in Claude's searches.</p></div>
 <div><b>8 of 12</b><h3>A rival's guide shows up instead</h3><p>Astropad's site appeared in 8 of Claude's 12 runs. <a href="https://astropad.com/blog/control-mac-from-iphone-apps/">Its guide</a> to these apps ranks its own first and never mentions Nimvo.</p></div>
 <div><b>1 of 3</b><h3>Google gets the free trial wrong</h3><p>Google's AI Overview named Nimvo in 1 of 3 searches, in last place. It repeated a commenter saying there is no free trial. The yearly plan has 3 free days.</p></div></div></div></section>
 
-<section class="fix"><div class="w"><h2>Fix up the shop</h2><p id="prog"></p><div class="repair"><div class="jobs" id="jobs"></div><svg id="shop" viewBox="0 0 640 520" role="img" aria-label="Nimvo's shopfront, which changes as you tick fixes"></svg></div></div></section>
+<section class="fix" data-sec="fix"><div class="w"><h2>Fix up the shop</h2><p id="prog"></p><div class="repair"><div class="jobs" id="jobs"></div><svg id="shop" viewBox="0 0 640 520" role="img" aria-label="Nimvo's shopfront, which changes as you tick fixes"></svg></div></div></section>
 
 <section class="how"><div class="w"><h2>How we ran it</h2><div class="c">
 <p><b>The buyers</b> are roles we played. We wrote six questions for an engineer, a lawyer, a video editor and a designer. None named Nimvo.</p>
@@ -90,8 +90,8 @@ button,select{font:inherit;color:inherit;cursor:pointer}:focus-visible{outline:3
 <p><b>How far to trust it:</b> ChatGPT, Gemini and Grok ran from a European connection, so US answers may differ. With 21 answers this is a pattern, not an exact score. The causes are our reading of the evidence, and we did not test the app.</p>
 <p><b>About this page:</b> a sample made on 23 December 2026 from public information, not affiliated with Nimvo. Questions, searches and picks are real. Reasons are shortened.</p></div></div></section>
 
-<section class="wait"><div class="w"><div class="pitch"><div><h2>See who AI recommends instead of you</h2><p>Join the BuyerAsk waitlist. Here's what's coming:</p><button class="btn join" data-src="end">Join waitlist</button></div><ul class="soon"><li><h3>Check any prompt</h3><p>Type any question your buyers might ask and see who AI recommends.</p></li><li><h3>Create your own personas</h3><p>Build buyers who match your real customers, then let them ask.</p></li><li><h3>Automations</h3><p>Rerun your checks on a schedule and hear when an answer changes.</p></li><li><h3>MCP</h3><p>Connect BuyerAsk to Claude and other AI tools, and ask about your results there.</p></li></ul></div><div class="queue" id="queue" aria-hidden="true"></div></div></section>
-<footer id="privacy"><div class="w"><p><b>Privacy.</b> If you join, we keep your email in PostHog, in the US, and use it only to tell you about BuyerAsk. We also count visits and clicks on this page, with no cookies. To have your email deleted, message <a href="https://x.com/M0kh11">@M0kh11 on X</a>.</p><p>Made by <a href="https://mokh.xyz/">Mokhles Elheni</a></p></div></footer>
+<section class="wait" data-sec="wait"><div class="w"><div class="pitch"><div><h2>See who AI recommends instead of you</h2><p>Join the BuyerAsk waitlist. Here's what's coming:</p><button class="btn join" data-src="end">Join waitlist</button></div><ul class="soon"><li><h3>Check any prompt</h3><p>Type any question your buyers might ask and see who AI recommends.</p></li><li><h3>Create your own personas</h3><p>Build buyers who match your real customers, then let them ask.</p></li><li><h3>Automations</h3><p>Rerun your checks on a schedule and hear when an answer changes.</p></li><li><h3>MCP</h3><p>Connect BuyerAsk to Claude and other AI tools, and ask about your results there.</p></li></ul></div><div class="queue" id="queue" aria-hidden="true"></div></div></section>
+<footer id="privacy"><div class="w"><p><b>Privacy.</b> If you join, we keep your email in PostHog, in the US, and use it only to tell you about BuyerAsk. We also count visits, clicks and which sections are reached on this page, with no cookies. To have your email deleted, message <a href="https://x.com/M0kh11">@M0kh11 on X</a>.</p><p>Made by <a href="https://mokh.xyz/">Mokhles Elheni</a></p></div></footer>
 
 <dialog id="wl" aria-labelledby="wl-h"><button class="shut" id="wl-x" aria-label="Close"><svg viewBox="0 0 24 24" aria-hidden="true"><path d="M5 5l14 14M19 5L5 19" stroke="currentColor" stroke-width="3" stroke-linecap="round"/></svg></button>
 <h2 id="wl-h">Join the BuyerAsk waitlist</h2><div id="wl-body"><p>We'll email you when it opens. Here's what's coming:</p><ul class="soon"><li><h3>Check any prompt</h3><p>Type any question your buyers might ask and see who AI recommends.</p></li><li><h3>Create your own personas</h3><p>Build buyers who match your real customers, then let them ask.</p></li><li><h3>Automations</h3><p>Rerun your checks on a schedule and hear when an answer changes.</p></li><li><h3>MCP</h3><p>Connect BuyerAsk to Claude and other AI tools, and ask about your results there.</p></li></ul><form id="wl-form" novalidate><label for="wl-email">Your email</label><div><input id="wl-email" name="email" type="email" autocomplete="email" placeholder="you@company.com" aria-describedby="wl-msg"><button class="btn" id="wl-go">Join waitlist</button></div></form></div><p id="wl-msg" role="status"></p><p class="priv">We use your email only for the BuyerAsk waitlist. <a href="#privacy" id="wl-p">Privacy</a></p></dialog></main>
@@ -170,6 +170,9 @@ async function send(event,properties={}){if(!PH.key||!LIVE)return false;try{cons
 send('$pageview');
 $('go').addEventListener('click',()=>{if(playing&&at===0)send('replay_started')});
 $('cast').addEventListener('click',v=>{const b=v.target.closest('.face');if(b)send('buyer_picked',{buyer:b.getAttribute('aria-label')})});
+const seenS=new Set(),io=new IntersectionObserver(l=>l.forEach(x=>{const s=x.target.dataset.sec;if(x.isIntersecting&&!seenS.has(s)){seenS.add(s);send('section_seen',{section:s})}}),{rootMargin:'0px 0px -35% 0px'});document.querySelectorAll('[data-sec]').forEach(s=>io.observe(s));
+$('asks').addEventListener('click',v=>{const b=v.target.closest('button');if(b)send('store_search_tapped',{search:b.dataset.t})});
+$('jobs').addEventListener('change',v=>{const i=+v.target.id.slice(4);send('fix_ticked',{fix:F[i]?.[0],on:v.target.checked})});
 /* ---- waitlist ---- */
 $('queue').innerHTML=Object.keys(PE).map(k=>full(k)).join('');
 let from='',busy=false;const say=(t,bad)=>{$('wl-msg').textContent=t;$('wl-msg').className=bad?'bad':'';$('wl-email').setAttribute('aria-invalid',!!bad)};
