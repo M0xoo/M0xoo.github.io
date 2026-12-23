@@ -123,10 +123,15 @@ return`<rect x="${x}" y="${t}" width="${w}" height="${h}" fill="${c}"/><rect x="
 const PH={key:'phc_wowwZkbP8e4zYuwT67JtX6oxdPwkMWL5kKnrUmYYXhcD',host:'https://us.i.posthog.com'};
 /* as on the other mokh.xyz pages: only the live site counts, no cookie, nothing stored, a new random id on each visit */
 const LIVE=location.hostname==='mokh.xyz';
-const who=self.crypto?.randomUUID?.()||String(Math.random()).slice(2);
+const who=(()=>{let v;try{v=sessionStorage.getItem('ba-visit')}catch{}if(!v){v=self.crypto?.randomUUID?.()||String(Math.random()).slice(2);try{sessionStorage.setItem('ba-visit',v)}catch{}}return v})();
+const TEAM=(()=>{try{const t=new URLSearchParams(location.search).get('team');if(t==='1')localStorage.setItem('ba-team','1');if(t==='0')localStorage.removeItem('ba-team');return localStorage.getItem('ba-team')?{team:true}:{}}catch{return{}}})();
+/* how far this visit got; sent once when they leave or switch away */
+const STEP=['$pageview','address_typed','check_started','check_finished','waitlist_opened','waitlist_joined'],T0=Date.now();let far=0,last='$pageview',gone=false;
 const AD=(()=>{const q=new URLSearchParams(location.search),o={};for(const k of['source','medium','campaign','content','term']){const v=(q.get('utm_'+k)||'').toLowerCase().replace(/[^a-z0-9_.-]/g,'').slice(0,40);if(v)o['utm_'+k]=v}try{if(Object.keys(o).length)sessionStorage.setItem('ba-ad',JSON.stringify(o));else return JSON.parse(sessionStorage.getItem('ba-ad')||'{}')}catch{}return o})();
-async function send(event,properties={}){if(!PH.key||!LIVE)return false;try{const r=await fetch(PH.host+'/i/v0/e/',{method:'POST',keepalive:true,headers:{'Content-Type':'application/json'},body:JSON.stringify({api_key:PH.key,event,distinct_id:who,timestamp:new Date().toISOString(),properties:{product:'buyerask',report:'check',$process_person_profile:event==='waitlist_joined',$current_url:location.origin+location.pathname,$host:location.hostname,$pathname:location.pathname,$referrer:document.referrer||'$direct',$raw_user_agent:navigator.userAgent,...AD,...properties}})});return r.ok}catch{return false}}
+async function send(event,properties={}){far=Math.max(far,STEP.indexOf(event));if(event!=='left')last=event;if(!PH.key||!LIVE)return false;try{const r=await fetch(PH.host+'/i/v0/e/',{method:'POST',keepalive:true,headers:{'Content-Type':'application/json'},body:JSON.stringify({api_key:PH.key,event,distinct_id:who,timestamp:new Date().toISOString(),properties:{product:'buyerask',report:'check',$process_person_profile:event==='waitlist_joined',$current_url:location.origin+location.pathname,$host:location.hostname,$pathname:location.pathname,$referrer:document.referrer||'$direct',$raw_user_agent:navigator.userAgent,device:innerWidth<700?'phone':'computer',...TEAM,...AD,...properties}})});return r.ok}catch{return false}}
 send('$pageview');
+addEventListener('pagehide',()=>{if(!gone){gone=true;send('left',{furthest:STEP[far].replace('$',''),last:last.replace('$',''),seconds:Math.round((Date.now()-T0)/1000)})}});
+$('wl').addEventListener('close',()=>{if(!$('wl').classList.contains('done'))send('waitlist_dismissed',{source:from,typed:!!$('wl-email').value})});$('wl-email').addEventListener('input',()=>send('email_typed',{source:from}),{once:true});
 /* ---- waitlist ---- */
 $('queue').innerHTML=Object.keys(PE).map(k=>full(k)).join('');
 let from='',busy=false;const say=(t,bad)=>{$('wl-msg').textContent=t;$('wl-msg').className=bad?'bad':'';$('wl-email').setAttribute('aria-invalid',!!bad)};
