@@ -1,0 +1,3 @@
+shrikhand.woff2: Shrikhand, SIL Open Font License 1.1, https://github.com/jonpinhorn/shrikhand
+figtree.woff2: Figtree, SIL Open Font License 1.1, https://github.com/erikdkennedy/figtree
+spline-mono.woff2: Spline Sans Mono, SIL Open Font License 1.1, https://github.com/SorkinType/SplineSansMono

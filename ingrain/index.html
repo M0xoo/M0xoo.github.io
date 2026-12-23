@@ -1,0 +1,152 @@
+<!doctype html>
+<html lang="en">
+<head>
+<meta charset="utf-8"><meta name="viewport" content="width=device-width,initial-scale=1">
+<title>ingrain: your coding agent is a goldfish</title>
+<meta name="description" content="Coding agents forget what your team decided. ingrain keeps the decisions in your repo and stops agents from breaking them.">
+<link rel="canonical" href="https://mokh.xyz/ingrain/">
+<meta property="og:type" content="website">
+<meta property="og:url" content="https://mokh.xyz/ingrain/">
+<meta property="og:title" content="Your coding agent is a goldfish.">
+<meta property="og:description" content="Coding agents forget what your team decided. ingrain keeps the decisions in your repo and stops agents from breaking them.">
+<meta property="og:image" content="https://mokh.xyz/ingrain/og.png">
+<meta property="og:image:alt" content="A goldfish in a bowl reading a sign that says: Don’t skip tests">
+<meta name="twitter:card" content="summary_large_image">
+<meta name="theme-color" content="#00747b">
+<link rel="icon" href="icon.svg" type="image/svg+xml">
+<link rel="apple-touch-icon" href="icon.png">
+<link rel="preload" href="shrikhand.woff2" as="font" type="font/woff2" crossorigin>
+<link rel="preload" href="figtree.woff2" as="font" type="font/woff2" crossorigin>
+<style>
+@font-face{font-family:Shrik;src:url(shrikhand.woff2);font-display:block}
+@font-face{font-family:Fig;src:url(figtree.woff2);font-weight:300 900;font-display:block}
+@font-face{font-family:Spline;src:url(spline-mono.woff2);font-weight:300 700;font-display:block}
+:root{--sea:#00747b;--deep:#00424b;--fish:#ff6b1a;--cream:#fff3d9;--sun:#ffd23f;--mark:#ffd23f;--mono:Spline,ui-monospace,monospace}
+*{box-sizing:border-box}
+body{margin:0;background:var(--sea);color:var(--cream);font:500 20px/1.45 Fig,system-ui,sans-serif;-webkit-font-smoothing:antialiased;overflow-x:hidden}
+a{color:inherit;text-underline-offset:4px}:focus-visible{outline:4px solid var(--sun);outline-offset:3px}
+code,pre{font-family:var(--mono)}code{font-size:.84em;overflow-wrap:anywhere}pre{margin:0;white-space:pre-wrap;overflow-wrap:anywhere}
+.w{width:min(1280px,100% - 80px);margin-inline:auto}
+.hero{position:relative;overflow:hidden;min-height:max(790px,min(100svh,900px));isolation:isolate;display:flex;flex-direction:column}
+.g{flex:1}
+.table{position:absolute;z-index:-1;left:0;right:0;bottom:0;height:206px;background:var(--fish)}
+header{display:flex;justify-content:space-between;align-items:center;padding:24px 0}
+.brand{display:flex;gap:12px;align-items:center;font:400 29px/1 Shrik;text-decoration:none}.brand svg{width:36px;height:36px;display:block}
+nav{display:flex;gap:26px;font-weight:700;font-size:18px}nav a{text-decoration:none}nav a:hover{text-decoration:underline}
+.g{display:grid;grid-template-columns:minmax(0,1fr) minmax(0,1.02fr);gap:10px}
+h1{font:400 clamp(52px,6.1vw,90px)/1.02 Shrik;letter-spacing:-.01em;margin:78px 0 26px}
+.g p{font-size:22px;line-height:1.4;max-width:23em;margin:0 0 26px}
+.cta{display:inline-flex;align-items:center;gap:14px;border:0;background:var(--cream);color:var(--deep);border-radius:12px;padding:18px 24px;font:600 16px var(--mono);cursor:pointer;white-space:nowrap}
+.cta b{font:800 17px Fig;color:#c43f00;min-width:3.4em;text-align:right}.cta:hover{background:#fff}
+.tank{position:relative;max-width:640px;width:100%;margin:0 0 0 auto;align-self:end;padding-bottom:104px}
+.tank>svg{display:block;width:100%;height:auto;overflow:visible}
+.bub{position:absolute;z-index:3;left:0;top:0;background:#fff;color:var(--deep);border-radius:22px;padding:12px 18px;font-weight:700;font-size:19px;line-height:1.22;width:max-content;max-width:255px;text-wrap:balance;transition:opacity .2s}
+.bub::after{content:"";position:absolute;left:var(--tail,40px);bottom:-13px;border:8px solid transparent;border-top-color:#fff;border-left-color:#fff}
+.signs{position:absolute;left:0;right:0;bottom:0;z-index:2}
+.signs .w{display:flex;flex-wrap:wrap;gap:8px 12px;align-items:center;padding:22px 0 26px;color:#3b1400;font-weight:800;font-size:19px}
+.signs button{font:800 18px Fig;color:#3b1400;background:var(--cream);border:0;border-radius:8px;padding:12px 17px;cursor:pointer}
+.signs button:hover{background:#fff}.signs button[aria-pressed=true]{background:var(--sun);box-shadow:inset 0 0 0 3px #3b1400}
+.signs :focus-visible{outline-color:var(--deep)}
+#lap{margin-left:auto}
+section{padding:112px 0}
+h2{font:400 clamp(44px,5.7vw,80px)/1 Shrik;margin:0 0 22px;text-wrap:balance}
+.lede{font-size:23px;line-height:1.4;max-width:27em;margin:0}
+.cream{background:var(--cream);color:var(--deep)}.cream h2{color:#cf4300}.cream :focus-visible{outline-color:var(--deep)}
+.laps{display:grid;gap:0;margin-top:52px}
+.laps div{display:grid;grid-template-columns:210px minmax(0,1fr) minmax(0,1.15fr);gap:30px;padding:28px 0;border-top:3px solid #e8cf9c;align-items:start}
+.laps b{font:400 32px/1.05 Shrik}.laps pre{font-size:14.5px;line-height:1.6;font-weight:500}
+.deep{background:var(--deep)}
+.side{display:grid;grid-template-columns:5fr 7fr;gap:60px;align-items:center}
+.side img{width:100%;height:auto;display:block;border-radius:16px;aspect-ratio:1800/960;object-fit:cover;object-position:top}
+.small{font-size:18.5px;margin:20px 0 0;max-width:29em}
+.get{background:var(--fish);color:#3b1400}.get h2{color:#3b1400}.get pre{font-size:17px;line-height:1.9;font-weight:500;margin:34px 0 28px}.get p{font-size:19px;margin:0 0 12px;max-width:36em;font-weight:600}.get :focus-visible{outline-color:#3b1400}
+.shoal{display:flex;flex-wrap:wrap;gap:26px 40px;margin-top:50px}.shoal div{width:176px;text-align:center;font-weight:800;font-size:20px}.shoal svg{width:150px;display:block;margin:0 auto 8px}
+footer{background:var(--fish);color:#3b1400;padding:0 0 38px;font-size:17px;font-weight:700;--mark:#3b1400}
+footer .w{display:flex;flex-wrap:wrap;gap:12px 28px;align-items:center}footer .brand{margin-right:auto}
+@media(max-width:900px){
+ .w{width:calc(100% - 40px)}body{font-size:18px}.g{grid-template-columns:minmax(0,1fr)}h1{font-size:15.6vw;margin:22px 0 16px}.g p{font-size:19px;margin-bottom:20px}
+ .cta{font-size:12.5px;padding:15px 17px;gap:6px;letter-spacing:-.03em}nav a:first-child{display:none}
+ .tank{margin:60px auto 0;max-width:460px;padding-bottom:212px}.table{height:276px}.signs .w{font-size:17px;gap:8px;padding:14px 0 18px}.signs button{font-size:15.5px;padding:10px 12px}#lap{margin-left:0;width:100%}
+ .bub{font-size:15.5px;max-width:200px;padding:9px 13px;border-radius:17px}
+ section{padding:80px 0}.side,.laps div{grid-template-columns:minmax(0,1fr);gap:16px}.side{gap:34px}.get pre{font-size:13.5px}.shoal div{width:calc(50% - 20px)}.shoal svg{width:120px}
+}
+@media(max-width:350px){.brand{font-size:23px;gap:8px}.brand svg{width:28px;height:28px}nav{gap:14px;font-size:16px}.cta{font-size:11px!important;padding:14px 10px!important}.cta b{min-width:0}}
+</style>
+</head>
+<body>
+<svg width="0" height="0" style="position:absolute" aria-hidden="true"><defs>
+<symbol id="fish" viewBox="-110 -75 220 150"><g><path d="M62 0C92 -52 112 -44 106 -14Q102 0 106 14C112 44 92 52 62 0Z" fill="#e04e00"/><path d="M-18 -46Q8 -84 40 -58Q34 -40 26 -32Z" fill="#e04e00"/><path d="M72 0C44 46 -20 60 -62 38C-92 22 -92 -22 -62 -38C-20 -60 44 -46 72 0Z" fill="#ff6b1a"/><path d="M8 10Q34 4 40 26Q20 34 8 10Z" fill="#e04e00"/><circle cx="-52" cy="-10" r="17" fill="#fff"/><circle cx="-57" cy="-9" r="8.5" fill="#00323a"/><path d="M-84 16Q-72 24 -62 17" fill="none" stroke="#8c2f00" stroke-width="5" stroke-linecap="round"/></g></symbol></defs></svg>
+<div class="hero" id="top"><div class="table"></div>
+  <header class="w"><a class="brand" href="#top"><svg viewBox="0 0 64 64" aria-hidden="true"><g fill="none" stroke="currentColor" stroke-width="5"><path d="M4 13H14C22 13 23 6 32 6S42 13 50 13H60"/><path d="M4 22.5H14C22 22.5 23 15.5 32 15.5S42 22.5 50 22.5H60"/><path d="M4 32H19M45 32H60"/><path d="M4 41.5H14C22 41.5 23 48.5 32 48.5S42 41.5 50 41.5H60"/><path d="M4 51H14C22 51 23 58 32 58S42 51 50 51H60"/></g><circle cx="32" cy="32" r="7.5" fill="var(--mark)"/></svg>ingrain</a><nav><a href="#get">Get it</a><a href="https://wispagents.github.io/ingrain/">Docs</a><a href="https://github.com/WispAgents/ingrain">GitHub</a></nav></header>
+  <div class="w g"><div>
+    <h1>Your coding agent is a goldfish.</h1>
+    <p>Quick, keen, and every session it forgets what your team decided. ingrain puts a sign in the bowl, and stops the agent if it swims past.</p>
+    <button class="cta" id="cp">brew install wispagents/tap/ingrain <b>Copy</b></button></div>
+  <div class="tank" id="tank"><div class="bub" id="bub"></div>
+    <svg viewBox="0 0 640 592" role="img" aria-label="A goldfish swimming laps in a bowl">
+      <ellipse cx="320" cy="560" rx="236" ry="26" fill="#a83800" opacity=".55"/>
+      <path d="M176 72C40 150 20 330 74 446C104 512 150 556 214 556H426C490 556 536 512 566 446C620 330 600 150 464 72Z" fill="#9fdcd8"/>
+      <path d="M76 190C36 290 38 370 74 446C104 512 150 556 214 556H426C490 556 536 512 566 446C602 370 604 290 564 190Q442 212 320 190T76 190Z" fill="#35b3b5"/>
+      <g id="far"></g>
+      <g fill="none" stroke="#0b6b4c" stroke-width="13" stroke-linecap="round"><path d="M476 520C500 470 452 440 478 384S470 316 480 290"/><path d="M510 520C520 480 496 460 514 420"/></g>
+      <g id="sign" opacity="0"><rect x="160" y="392" width="13" height="136" fill="#7b3d12"/><rect x="66" y="318" width="202" height="86" rx="7" fill="#ffd23f"/><rect x="66" y="318" width="202" height="86" rx="7" fill="none" stroke="#3b1400" stroke-width="6"/><text id="st" x="167" y="361" dominant-baseline="middle" text-anchor="middle" font-family="Fig" font-weight="900" font-size="25" fill="#3b1400"></text></g>
+      <g id="near"></g>
+      <path d="M98 490C122 528 160 556 214 556H426C480 556 518 528 542 490Q500 506 452 496T360 502T250 494T98 490Z" fill="#ffc37a"/><g fill="#d9824a"><circle cx="190" cy="526" r="9"/><circle cx="262" cy="538" r="7"/><circle cx="352" cy="524" r="8"/><circle cx="438" cy="534" r="10"/></g>
+      <path d="M116 214C102 244 95 270 92 294" fill="none" stroke="#fff" stroke-width="15" stroke-linecap="round" opacity=".7"/>
+      <ellipse cx="320" cy="72" rx="150" ry="20" fill="#cdeeea"/><ellipse cx="320" cy="72" rx="150" ry="20" fill="none" stroke="#fff3d9" stroke-width="11"/>
+    </svg></div></div>
+  <div class="signs"><div class="w"><span>Put up a sign:</span><button data-s="0">Don’t skip tests</button><button data-s="1">Use our Button</button><button data-s="2">No console.log</button><button data-s="-1">Take it down</button><span id="lap"></span></div></div>
+</div>
+<main>
+<section class="cream"><div class="w"><h2>A sign, then a wall.</h2><p class="lede">First a reminder, right before the edit. If the agent swims past it, the edit, the commit or the pull request stops there.</p>
+ <div class="laps">
+  <div><b>It’s told</b><span>As Claude Code goes to change a file, it’s shown the decisions for that file. Only those.</span><pre>D-0001: Fix a failing test. Never skip it. (why: skipped tests hide real bugs)</pre></div>
+  <div><b>It’s stopped</b><span>If the edit breaks one anyway, it never reaches the file. The agent gets the reason and tries again.</span><pre>This edit breaks accepted project decisions, so it wasn't applied:
+- tests/checkout.test.ts:3 matches `test.skip(…)`: …</pre></div>
+  <div><b>It’s caught</b><span>A git hook and a pull request check read every added line. That covers Codex, Cursor, Copilot, Gemini CLI, and people.</span><pre>tests/checkout.test.ts:3  D-0001 matches `test.skip(…)`: …</pre></div>
+ </div></div></section>
+<section><div class="w side"><div><h2>You write the signs.</h2><p class="lede">One sentence and a reason, in a small file you commit. The agent can suggest a new one. Once ingrain is set up, only a person can put it up or take it down.</p><p class="small">Already have an AGENTS.md? ingrain drafts the signs from it, using Claude Code or your Anthropic API key.</p></div><img src="inbox.jpg" loading="lazy" alt="The ingrain viewer: a proposed decision with its reason, and buttons to reject or accept"></div></section>
+<section class="deep"><div class="w"><h2>Whatever’s in your bowl.</h2><p class="lede">Claude Code is stopped mid-edit. The others read your decisions through AGENTS.md, and are stopped at the commit.</p>
+ <div class="shoal" id="shoal"></div></div></section>
+<section class="get" id="get"><div class="w"><h2>Get a sign up today.</h2>
+<pre>brew install wispagents/tap/ingrain
+ingrain init --agents-md
+ingrain decisions add "Fix a failing test. Never skip it." \
+  --reason "skipped tests hide real bugs" \
+  --forbid-pattern 'TypeScript:test.skip($$$A)'
+git add decisions .corrections .claude/settings.json AGENTS.md
+git commit -m "Add ingrain"</pre>
+<p>The <code>--forbid-pattern</code> part is the check that blocks. Without a check, the agent is told but not stopped. You can forbid code patterns, imports or packages.</p>
+
+<p>Or run <code>npx skills add WispAgents/ingrain</code> and ask your agent to “set up ingrain in this repo”.</p>
+<p>Each teammate runs <code>ingrain init</code> once to get the commit hook. For the pull request check, add <code>uses: WispAgents/ingrain/action@v0.4.0</code> to a workflow.</p>
+<p>Free and open source, for macOS, Linux and Windows.</p></div></section>
+</main>
+<footer><div class="w"><a class="brand" href="#top"><svg viewBox="0 0 64 64" aria-hidden="true"><g fill="none" stroke="currentColor" stroke-width="5"><path d="M4 13H14C22 13 23 6 32 6S42 13 50 13H60"/><path d="M4 22.5H14C22 22.5 23 15.5 32 15.5S42 22.5 50 22.5H60"/><path d="M4 32H19M45 32H60"/><path d="M4 41.5H14C22 41.5 23 48.5 32 48.5S42 41.5 50 41.5H60"/><path d="M4 51H14C22 51 23 58 32 58S42 51 50 51H60"/></g><circle cx="32" cy="32" r="7.5" fill="var(--mark)"/></svg>ingrain</a><a href="https://github.com/WispAgents/ingrain">GitHub</a><a href="https://wispagents.github.io/ingrain/">Docs</a><a href="https://github.com/WispAgents/ingrain/releases/latest">Downloads</a><a href="https://trywisp.dev/">Wisp Agents</a></div></footer>
+<script>
+document.getElementById('cp').onclick=async e=>{const b=e.currentTarget.querySelector('b');try{await navigator.clipboard.writeText('brew install wispagents/tap/ingrain');b.textContent='Copied'}catch{b.textContent='⌘C'}setTimeout(()=>b.textContent='Copy',1500)};
+document.getElementById('shoal').innerHTML=[['Claude Code',0],['Codex',150],['Cursor',215],['Copilot',300],['Gemini CLI',35]].map(([n,h])=>`<div><svg viewBox="-110 -75 220 150" style="filter:hue-rotate(${h}deg)" aria-hidden="true"><use href="#fish" x="-110" y="-75" width="220" height="150"/></svg>${n}</div>`).join('');
+(()=>{
+const $=i=>document.getElementById(i),tank=$('tank'),bub=$('bub'),still=matchMedia('(prefers-reduced-motion:reduce)').matches;
+const S=[['Don’t skip tests','Right. Fix it, don’t skip it.'],['Use our Button','Oh! We already have a button.'],['No console.log','The logger. Got it.']];
+const idea=['Test’s failing? I’ll just skip it!','Let me build a brand new button!','One console.log and we’re done!'];
+const f=document.createElementNS('http://www.w3.org/2000/svg','g');f.innerHTML='<use href="#fish" x="-110" y="-75" width="220" height="150"/>';$('near').append(f);
+let sign=-1,a=Math.PI*.5,lap=41,said='',k=0,last=0,hold=0,seen=true;
+const say=t=>{if(t!==said){said=t;if(t)bub.textContent=t;bub.style.opacity=t?1:0}};
+function draw(t){
+  const c=Math.cos(a),s=Math.sin(a),x=325+168*c,y=(sign>=0?292:330)+16*Math.sin(a*2)-s*8,z=.84+.2*s,flip=Math.max(-1,Math.min(1,s*3.2))||.01;
+  (s>0?$('near'):$('far')).append(f);f.setAttribute('transform',`translate(${x} ${y+Math.sin(t/260)*3}) scale(${z*flip} ${z}) rotate(${Math.sin(t/190)*2.2})`);
+  const W=tank.clientWidth,q=W/640,bw=bub.offsetWidth,bh=bub.offsetHeight,bx=Math.max(0,Math.min(W-bw,x*q-bw*.55));
+  bub.style.transform=`translate(${bx}px,${(y-72*z)*q-bh-8}px)`;bub.style.setProperty('--tail',Math.max(14,Math.min(bw-30,x*q-bx-50*z*q))+'px')}
+function step(t){if(!last)last=t;const dt=Math.min(40,t-last);last=t;
+  if(hold>0)hold-=dt;else{const o=a;a+=dt*.00115*(sign>=0&&Math.sin(a)>0&&Math.cos(a)<.55&&Math.cos(a)>-.2?.75:1);
+    if(o<Math.PI*2&&a>=Math.PI*2){a-=Math.PI*2;lap++;k++;$('lap').textContent='Lap '+lap}
+    const mark=sign>=0?Math.PI*.56:Math.PI*.42;if(o<mark&&a>=mark)hold=sign>=0?2300:1500}
+  const s=Math.sin(a);say(s>.45?(sign>=0?S[sign][1]:idea[k%idea.length]):'');draw(t);if(seen)requestAnimationFrame(step)}
+function set(i){sign=i;$('sign').setAttribute('opacity',i>=0?1:0);if(i>=0){const t=$('st');t.textContent=S[i][0];t.setAttribute('font-size',25);const w=t.getComputedTextLength();if(w>178)t.setAttribute('font-size',25*178/w)}document.querySelectorAll('[data-s]').forEach(b=>b.setAttribute('aria-pressed',i>=0&&b.dataset.s==i));
+  a=Math.PI*(i>=0?.56:.42);hold=still?1e9:2300;said='';say(i>=0?S[i][1]:idea[k%idea.length]);draw(performance.now())}
+document.querySelectorAll('[data-s]').forEach(b=>b.onclick=()=>set(+b.dataset.s));
+$('lap').textContent='Lap '+lap;document.fonts.ready.then(()=>{set(-1);if(still)return;new IntersectionObserver(e=>{const v=e[0].isIntersecting;if(v&&(!seen||!last)){seen=true;last=0;requestAnimationFrame(step)}seen=v}).observe(tank)});addEventListener('resize',()=>draw(performance.now()));
+})();
+</script>
+</body></html>
