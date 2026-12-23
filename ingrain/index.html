@@ -27,16 +27,20 @@ body{margin:0;background:var(--sea);color:var(--cream);font:500 20px/1.45 Fig,sy
 a{color:inherit;text-underline-offset:4px}:focus-visible{outline:4px solid var(--sun);outline-offset:3px}
 code,pre{font-family:var(--mono)}code{font-size:.84em;overflow-wrap:anywhere}pre{margin:0;white-space:pre-wrap;overflow-wrap:anywhere}
 .w{width:min(1280px,100% - 80px);margin-inline:auto}
-.hero{position:relative;overflow:hidden;min-height:max(790px,min(100svh,900px));isolation:isolate;display:flex;flex-direction:column}
+.hero{position:relative;overflow:hidden;min-height:max(806px,min(100svh,900px));isolation:isolate;display:flex;flex-direction:column}
 .g{flex:1}
-.table{position:absolute;z-index:-1;left:0;right:0;bottom:0;height:206px;background:var(--fish)}
+.table{position:absolute;z-index:-1;left:0;right:0;bottom:0;height:150px;background:var(--fish)}
 header{display:flex;justify-content:space-between;align-items:center;padding:24px 0}
 .brand{display:flex;gap:12px;align-items:center;font:400 29px/1 Shrik;text-decoration:none}.brand svg{width:36px;height:36px;display:block}
 nav{display:flex;gap:26px;font-weight:700;font-size:18px}nav a{text-decoration:none}nav a:hover{text-decoration:underline}
 .g{display:grid;grid-template-columns:minmax(0,1fr) minmax(0,1.02fr);gap:10px}
-h1{font:400 clamp(52px,6.1vw,90px)/1.02 Shrik;letter-spacing:-.01em;margin:78px 0 26px}
+h1{font:400 clamp(52px,min(6.1vw,9.4vh),90px)/1.02 Shrik;letter-spacing:-.01em;margin:22px 0 24px}
 .g p{font-size:22px;line-height:1.4;max-width:23em;margin:0 0 26px}
 .cta{display:inline-flex;align-items:center;gap:14px;border:0;background:var(--cream);color:var(--deep);border-radius:12px;padding:18px 24px;font:600 16px var(--mono);cursor:pointer;white-space:nowrap}
+.cta[hidden]{display:none}#dl{text-decoration:none;font:800 18px Fig}
+.os{display:flex;gap:20px;margin:0 0 12px}.os button{background:none;border:0;padding:4px 0;font:700 18px Fig;color:inherit;cursor:pointer;border-bottom:3px solid transparent}.os button:hover{border-color:currentColor}.os button[aria-pressed=true]{border-color:var(--sun)}.get .os button[aria-pressed=true]{border-color:#3b1400}
+.how{font-size:17px;line-height:1.4;margin-top:14px;max-width:32em}
+#cp{text-align:left}#cp.long{max-width:min(540px,100%)}#cp.long #cmd{overflow:hidden;text-overflow:ellipsis;min-width:0}
 .cta b{font:800 17px Fig;color:#c43f00;min-width:3.4em;text-align:right}.cta:hover{background:#fff}
 .tank{position:relative;max-width:640px;width:100%;margin:0 0 0 auto;align-self:end;padding-bottom:104px}
 .tank>svg{display:block;width:100%;height:auto;overflow:visible}
@@ -65,7 +69,7 @@ footer{background:var(--fish);color:#3b1400;padding:0 0 38px;font-size:17px;font
 footer .w{display:flex;flex-wrap:wrap;gap:12px 28px;align-items:center}footer .brand{margin-right:auto}
 @media(max-width:900px){
  .w{width:calc(100% - 40px)}body{font-size:18px}.g{grid-template-columns:minmax(0,1fr)}h1{font-size:15.6vw;margin:22px 0 16px}.g p{font-size:19px;margin-bottom:20px}
- .cta{font-size:12.5px;padding:15px 17px;gap:6px;letter-spacing:-.03em}nav a:first-child{display:none}
+ #cp.long{font-size:12px}.cta{font-size:12.5px;padding:15px 17px;gap:6px;letter-spacing:-.03em}nav a:first-child{display:none}
  .tank{margin:60px auto 0;max-width:460px;padding-bottom:212px}.table{height:276px}.signs .w{font-size:17px;gap:8px;padding:14px 0 18px}.signs button{font-size:15.5px;padding:10px 12px}#lap{margin-left:0;width:100%}
  .bub{font-size:15.5px;max-width:200px;padding:9px 13px;border-radius:17px}
  section{padding:80px 0}.side,.laps div{grid-template-columns:minmax(0,1fr);gap:16px}.side{gap:34px}.get pre{font-size:13.5px}.shoal div{width:calc(50% - 20px)}.shoal svg{width:120px}
@@ -81,7 +85,9 @@ footer .w{display:flex;flex-wrap:wrap;gap:12px 28px;align-items:center}footer .b
   <div class="w g"><div>
     <h1>Your coding agent is a goldfish.</h1>
     <p>Quick, keen, and every session it forgets what your team decided. ingrain puts a sign in the bowl, and stops the agent if it swims past.</p>
-    <button class="cta" id="cp">brew install wispagents/tap/ingrain <b>Copy</b></button></div>
+    <div class="os" role="group" aria-label="Your system"><button data-os="mac" aria-pressed="true">Mac</button><button data-os="linux" aria-pressed="false">Linux</button><button data-os="win" aria-pressed="false">Windows</button></div>
+    <button class="cta" id="cp"><span id="cmd">brew install wispagents/tap/ingrain</span> <b>Copy</b></button><a class="cta" id="dl" href="https://github.com/WispAgents/ingrain/releases/download/v0.4.0/ingrain-v0.4.0-x86_64-pc-windows-msvc.zip" hidden>ingrain for Windows <b>Download</b></a>
+    <div class="how" id="how">Or get the binary from the <a href="https://github.com/WispAgents/ingrain/releases/latest">releases page</a>.</div></div>
   <div class="tank" id="tank"><div class="bub" id="bub"></div>
     <svg viewBox="0 0 640 592" role="img" aria-label="A goldfish swimming laps in a bowl">
       <ellipse cx="320" cy="560" rx="236" ry="26" fill="#a83800" opacity=".55"/>
@@ -109,7 +115,8 @@ footer .w{display:flex;flex-wrap:wrap;gap:12px 28px;align-items:center}footer .b
 <section class="deep"><div class="w"><h2>Whatever’s in your bowl.</h2><p class="lede">Claude Code is stopped mid-edit. The others read your decisions through AGENTS.md, and are stopped at the commit.</p>
  <div class="shoal" id="shoal"></div></div></section>
 <section class="get" id="get"><div class="w"><h2>Get a sign up today.</h2>
-<pre>brew install wispagents/tap/ingrain
+<div class="os" role="group" aria-label="Your system"><button data-os="mac" aria-pressed="true">Mac</button><button data-os="linux" aria-pressed="false">Linux</button><button data-os="win" aria-pressed="false">Windows</button></div>
+<pre id="setup">brew install wispagents/tap/ingrain
 ingrain init --agents-md
 ingrain decisions add "Fix a failing test. Never skip it." \
   --reason "skipped tests hide real bugs" \
@@ -124,7 +131,20 @@ git commit -m "Add ingrain"</pre>
 </main>
 <footer><div class="w"><a class="brand" href="#top"><svg viewBox="0 0 64 64" aria-hidden="true"><g fill="none" stroke="currentColor" stroke-width="5"><path d="M4 13H14C22 13 23 6 32 6S42 13 50 13H60"/><path d="M4 22.5H14C22 22.5 23 15.5 32 15.5S42 22.5 50 22.5H60"/><path d="M4 32H19M45 32H60"/><path d="M4 41.5H14C22 41.5 23 48.5 32 48.5S42 41.5 50 41.5H60"/><path d="M4 51H14C22 51 23 58 32 58S42 51 50 51H60"/></g><circle cx="32" cy="32" r="7.5" fill="var(--mark)"/></svg>ingrain</a><a href="https://github.com/WispAgents/ingrain">GitHub</a><a href="https://wispagents.github.io/ingrain/">Docs</a><a href="https://github.com/WispAgents/ingrain/releases/latest">Downloads</a><a href="https://trywisp.dev/">Wisp Agents</a></div></footer>
 <script>
-document.getElementById('cp').onclick=async e=>{const b=e.currentTarget.querySelector('b');try{await navigator.clipboard.writeText('brew install wispagents/tap/ingrain');b.textContent='Copied'}catch{b.textContent='⌘C'}setTimeout(()=>b.textContent='Copy',1500)};
+(()=>{
+const $=i=>document.getElementById(i),V='v0.4.0',R='https://github.com/WispAgents/ingrain/releases/',zip=a=>R+'download/'+V+'/ingrain-'+V+'-'+a+'-pc-windows-msvc.zip',src='https://wispagents.github.io/ingrain/';
+const O={
+ mac:['brew install wispagents/tap/ingrain','Or get the binary from the <a href="'+R+'latest">releases page</a>.'],
+ linux:['curl -fsSL '+R+'download/'+V+'/ingrain-'+V+'-$(uname -m)-unknown-linux-gnu.tar.gz | sudo tar -xz -C /usr/local/bin ingrain','For Ubuntu 24.04, Debian 13, Fedora 40 or newer. On an older one, <a href="'+src+'">build it with Cargo</a>.'],
+ win:['','Unzip it and put ingrain.exe in a folder on your PATH. On an Arm PC, <a href="'+zip('aarch64')+'">get this one</a>. You’ll need Git for Windows.']};
+const rest=$('setup').textContent.split('\n').slice(1).join('\n');
+function set(o){const [c,h]=O[o],w=o=='win';document.querySelectorAll('[data-os]').forEach(b=>b.setAttribute('aria-pressed',b.dataset.os==o));
+ $('cp').hidden=w;$('dl').hidden=!w;$('cmd').textContent=c;$('cp').classList.toggle('long',c.length>60);$('how').innerHTML=h;
+ $('setup').textContent=(w?'# in PowerShell, once ingrain.exe is on your PATH':c)+'\n'+(w?rest.replace(/ \\\n/g,' `\n'):rest)}
+document.querySelectorAll('[data-os]').forEach(b=>b.onclick=()=>set(b.dataset.os));
+const u=navigator.userAgent;set(/Windows/.test(u)?'win':/Linux|CrOS/.test(u)&&!/Android/.test(u)?'linux':'mac');
+$('cp').onclick=async()=>{const b=$('cp').querySelector('b');try{await navigator.clipboard.writeText($('cmd').textContent);b.textContent='Copied'}catch{b.textContent='Select it'}setTimeout(()=>b.textContent='Copy',1500)};
+})();
 document.getElementById('shoal').innerHTML=[['Claude Code',0],['Codex',150],['Cursor',215],['Copilot',300],['Gemini CLI',35]].map(([n,h])=>`<div><svg viewBox="-110 -75 220 150" style="filter:hue-rotate(${h}deg)" aria-hidden="true"><use href="#fish" x="-110" y="-75" width="220" height="150"/></svg>${n}</div>`).join('');
 (()=>{
 const $=i=>document.getElementById(i),tank=$('tank'),bub=$('bub'),still=matchMedia('(prefers-reduced-motion:reduce)').matches;
