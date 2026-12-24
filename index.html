@@ -26,6 +26,18 @@ a:hover{color:var(--acc);border-color:var(--acc)}
 h2{font-size:14px;font-weight:400;color:var(--mute);margin:48px 0 12px}
 .row{display:grid;grid-template-columns:110px 1fr;gap:12px;padding:3px 0}
 .row a{justify-self:start}
+button{font:inherit;color:var(--fg);background:none;border:0;padding:0;cursor:pointer}
+button:hover{color:var(--acc)}
+:focus-visible{outline:1px solid var(--acc);outline-offset:4px}
+#contact-open,#copy{border-bottom:1px dashed var(--mute)}
+#contact-open:hover,#copy:hover{border-color:var(--acc)}
+dialog{width:min(440px,calc(100vw - 32px));padding:24px;background:var(--bg);color:var(--fg);border:1px solid #333}
+dialog::backdrop{background:rgba(0,0,0,.7)}
+dialog header{display:flex;justify-content:space-between;margin-bottom:16px}
+dialog h2{margin:0;color:var(--fg);font-weight:600}
+#contact-close{color:var(--mute);padding:0 8px;margin-right:-8px}
+#contact-close:hover{color:var(--acc)}
+.mail{display:flex;flex-wrap:wrap;gap:0 16px}
 @media(max-width:520px){.row{grid-template-columns:1fr;gap:0;padding:6px 0}}
 </style>
 </head>
@@ -34,6 +46,7 @@ h2{font-size:14px;font-weight:400;color:var(--mute);margin:48px 0 12px}
 <h1><span class="p">~</span> mokhles elheni</h1>
 <p>product @ <a href="https://www.neuralconcept.com">neural concept</a>. based in switzerland.</p>
 <p class="m">building tools that make ai coding agents better collaborators.</p>
+<p><button id="contact-open" type="button" aria-haspopup="dialog">contact</button></p>
 
 <h2># projects</h2>
 <div class="row"><a href="https://trywisp.dev/">Wisp Agents</a><span class="m">your coding agents, as code</span></div>
@@ -63,5 +76,39 @@ h2{font-size:14px;font-weight:400;color:var(--mute);margin:48px 0 12px}
 <div class="row"><span class="m">x</span><a href="https://x.com/M0kh11">@M0kh11</a></div>
 
 </main>
+
+<dialog id="contact" aria-labelledby="contact-title">
+<header><h2 id="contact-title"><span class="p">~</span> contact</h2><button id="contact-close" type="button" aria-label="Close">x</button></header>
+<div class="row"><span class="m">email</span><span class="mail"><span id="email">hello@mokh.xyz</span><button id="copy" type="button" aria-live="polite">copy</button></span></div>
+<div class="row"><span class="m">call</span><a href="https://cal.com/mokhles-tz3cni/30min" target="_blank" rel="noopener">book 30 min</a></div>
+<div class="row"><span class="m">x</span><a href="https://x.com/M0kh11" target="_blank" rel="noopener">@M0kh11</a></div>
+<div class="row"><span class="m">github</span><a href="https://github.com/M0xoo" target="_blank" rel="noopener">M0xoo</a></div>
+<div class="row"><span class="m">medium</span><a href="https://medium.com/@emokhles" target="_blank" rel="noopener">@emokhles</a></div>
+</dialog>
+
+<script>
+const $ = id => document.getElementById(id)
+const dialog = $('contact'), copy = $('copy')
+$('contact-open').onclick = () => dialog.showModal()
+$('contact-close').onclick = () => dialog.close()
+// A press that starts on the backdrop closes it; dragging a text selection out of the box doesn't.
+dialog.onpointerdown = e => {
+  const b = dialog.getBoundingClientRect()
+  if (e.clientX < b.left || e.clientX > b.right || e.clientY < b.top || e.clientY > b.bottom) dialog.close()
+}
+let timer
+copy.onclick = async () => {
+  try {
+    await navigator.clipboard.writeText($('email').textContent)
+    copy.textContent = 'copied'
+  } catch {
+    // Clipboard blocked: select the address so it can be copied by hand.
+    getSelection().selectAllChildren($('email'))
+    copy.textContent = 'selected'
+  }
+  clearTimeout(timer)
+  timer = setTimeout(() => { copy.textContent = 'copy' }, 1600)
+}
+</script>
 </body>
 </html>
