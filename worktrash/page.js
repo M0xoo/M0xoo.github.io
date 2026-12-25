@@ -160,7 +160,8 @@ function place(el, r) {
 (function age() {
   const steps = [[1,'a day','1d'],[3,'3 days','3d'],[7,'a week','1w'],[14,'2 weeks','2w'],[30,'a month','1m'],[60,'2 months','2m'],[90,'3 months','3m'],[180,'6 months','6m'],[365,'a year','1y']];
   const map = $('map'), tiles = new Map(DISK.map(f => { const el = tile(f); map.append(el); return [f, el]; }));
-  const per = steps.map(([d], i) => sum(DISK.filter(f => f.days >= d && f.days < (steps[i + 1] || [1e9])[0])));
+  // Each bar is all its stop picks, so they grow toward the recent end.
+  const per = steps.map(([d]) => sum(DISK.filter(f => f.days >= d)));
   $('bars').append(...per.map(mb => { const i = document.createElement('i'); i.style.height = 100 * mb / Math.max(...per) + '%'; return i; }));
   $('ticks').append(...steps.map(([, name, short]) => { const s = document.createElement('span'); s.textContent = name; s.dataset.short = short; return s; }));
   // Like the app: only what the ruler picks is on the map, and it fills it.
